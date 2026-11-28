@@ -683,8 +683,10 @@ JEUX_SOIREE.blacksup = {
         } }
     },
     remplir: function (equipes) {
+        // On garde les noms d'équipe déjà tapés
+        const noms = blocsEquipes().map(function (b) { const i = b.querySelector("input"); return i ? i.value.trim() : "" })
         $("liste-equipes").textContent = ""
-        equipes.forEach(function (j) { ajouterEquipe("", j, false) })
+        equipes.forEach(function (j, e) { ajouterEquipe(noms[e] || "", j, false) })
         $("interrupteur-joueurs").checked = true
         $("liste-equipes").classList.add("avec-joueurs")
         sauverReglages()

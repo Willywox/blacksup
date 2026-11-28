@@ -438,10 +438,11 @@
         }
         return meilleur
     }
-    function donnees(id) {
+    function donnees(id, retirage) {
         const tous = noms()
         const n = tous.length
-        if (id === "blacksup") return tirage(tous, 2)
+        // Au lancement : 2 équipes. « Nouveau tirage » : autant d'équipes qu'il y en a à l'écran (si on en a ajouté une 3e, on tire sur 3)
+        if (id === "blacksup") return tirage(tous, retirage ? Math.max(2, Math.min(nombreEquipes(), n)) : 2)
         if (id === "crea-mime") return tirage(tous, 2)
         if (id === "passe-mot") {
             const duos = Math.min(4, Math.floor(n / 2))
@@ -482,7 +483,7 @@
                 r.type = "button"; r.className = "so-bandeau-btn"; r.textContent = "Nouveau tirage"
                 r.addEventListener("click", function () {
                     son("clic")
-                    JEUX_SOIREE[j.id].remplir(donnees(j.id))
+                    JEUX_SOIREE[j.id].remplir(donnees(j.id, true))
                     majBandeau(j)
                     animer(ecran.querySelector(".champ.groupe") || ecran, [{ opacity: .3 }, { opacity: 1 }], { duration: 380, easing: "ease-out" })
                 })
