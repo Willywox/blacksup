@@ -287,7 +287,7 @@ function voteEnLigne(o) {
                 const k = document.createElement("span"); k.className = "vus-coche"
                 k.innerHTML = st.votes[n] ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>' : ""
                 li.appendChild(k); li.appendChild(document.createTextNode(n))
-                if (st.votes[n]) { const s = document.createElement("small"); s.textContent = "a voté"; li.appendChild(s) }
+                if (st.votes[n]) { const s = document.createElement("small"); s.textContent = o.visibles ? "contre " + st.votes[n] : "a voté"; if (o.visibles) s.className = "vote-cible"; li.appendChild(s) }
                 else if (estEnLigne(n)) { const s = document.createElement("small"); s.textContent = "vote sur son téléphone…"; li.appendChild(s) }
                 else if (window.Salle && Salle.statut && Salle.statut(n) === "horsligne") {
                     const s = document.createElement("small"); s.className = "hors-ligne"; s.textContent = "téléphone en veille · "
@@ -321,10 +321,13 @@ function voteEnLigne(o) {
         nouveauTour: nouveauTour,
         rendre: rendre,
         recevoir: function (de, donnees) { if (donnees && donnees.etape === st.etape) voter(de, donnees.pour) },
+        votes: function () { return Object.keys(st.votes).map(function (de) { return { de: de, pour: st.votes[de] } }) },
+        decompteEnCours: decompte,
         compte: function () { return Object.keys(st.votes).length + " / " + vivants().length },
         texteDecompte: texteDecompte,
         public: function () {
-            return { etape: st.etape, candidats: candidats(), votants: Object.keys(st.votes), message: st.message, decompte: st.dernierDecompte ? texteDecompte(st.dernierDecompte) : null }
+            return { etape: st.etape, candidats: candidats(), votants: Object.keys(st.votes), message: st.message, decompte: st.dernierDecompte ? texteDecompte(st.dernierDecompte) : null,
+                votes: o.visibles ? Object.keys(st.votes).map(function (de) { return { de: de, pour: st.votes[de] } }) : null }
         },
         oublierDecompte: function () { st.dernierDecompte = null },
         nouvellePartie: function () { st.historique = []; st.cle = null },
@@ -386,6 +389,27 @@ function rendreCoulisses(boite, c) {
         const s = document.createElement("span"); s.className = "coulisses-score"; s.textContent = b.bons + " / " + b.total + " bons votes" + (b.contreCamp ? " · " + b.contreCamp + " contre son camp" : "")
         li.appendChild(n); li.appendChild(v); li.appendChild(s)
         ul.appendChild(li)
+    })
+    boite.appendChild(ul)
+}
+
+// Les votes en direct (Les Dieux) : qui vote contre qui, et le total par joueur
+function rendreVotesDirect(boite, votes) {
+    boite.textContent = ""
+    if (!votes || !votes.length) { boite.hidden = true; return }
+    boite.hidden = false
+    const c = {}
+    votes.forEach(function (v) { c[v.pour] = (c[v.pour] || 0) + 1 })
+    const t = document.createElement("p"); t.className = "votes-direct-titre"
+    t.textContent = "En direct · " + Object.keys(c).sort(function (a, b) { return c[b] - c[a] }).map(function (n) { return n + " " + c[n] }).join(" · ")
+    boite.appendChild(t)
+    const ul = document.createElement("ul"); ul.className = "votes-direct-liste"
+    votes.forEach(function (v) {
+        const li = document.createElement("li")
+        const a = document.createElement("b"); a.textContent = v.de
+        const f = document.createElement("span"); f.className = "votes-direct-fleche"; f.textContent = "→"
+        const p = document.createElement("span"); p.textContent = v.pour
+        li.appendChild(a); li.appendChild(f); li.appendChild(p); ul.appendChild(li)
     })
     boite.appendChild(ul)
 }

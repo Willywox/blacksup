@@ -1016,6 +1016,11 @@
         const p = el("p", "sl-detail", "Votes reçus : " + (v.votants || []).length + " / " + (j.vivants || []).length)
         p.id = "sl-vote-progres"
         box.appendChild(p)
+        if (v.votes) {
+            const d = el("div", "votes-direct"); d.id = "sl-votes-direct"
+            rendreVotesDirect(d, v.votes)
+            box.appendChild(d)
+        }
         return box
     }
 
@@ -1278,6 +1283,8 @@
         const pv = document.getElementById("sl-vote-progres")
         const jv = vue.public && vue.public.jeu && vue.public.jeu.vote
         if (pv && jv) pv.textContent = "Votes reçus : " + (jv.votants || []).length + " / " + (vue.public.jeu.vivants || []).length
+        const vd = document.getElementById("sl-votes-direct")
+        if (vd && jv) rendreVotesDirect(vd, jv.votes)
         document.querySelectorAll("#sl-contenu textarea[data-champ]").forEach(function (t) {
             if (document.activeElement === t) return
             const v = (vue.partage[t.dataset.champ] || {}).valeur

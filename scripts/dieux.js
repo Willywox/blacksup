@@ -327,6 +327,7 @@
     const voteDX = voteEnLigne({
         conteneur: $("dx-vote-ligne"), bouton: $("dx-reveler"), forcer: $("dx-reveler-forcer"),
         vivants: function () { return vivants().map(function (j) { return j.nom }) },
+        visibles: true,   // tout le monde voit qui vote contre qui, en direct (les dieux ne peuvent pas manipuler en douce)
         surChangement: function () { majVotesJour() },
         surResultat: function (nom, d) {
             choix = dx.joueurs.findIndex(function (j) { return j.nom === nom })
@@ -339,6 +340,9 @@
         const p = $("dx-jour-votes")
         p.hidden = !voteDX.actif()
         p.textContent = "Votes reçus : " + voteDX.compte() + " · chacun peut voter sur son téléphone"
+        let d = $("dx-jour-direct")
+        if (!d) { d = document.createElement("div"); d.id = "dx-jour-direct"; d.className = "votes-direct"; p.after(d) }
+        if (voteDX.actif()) rendreVotesDirect(d, voteDX.votes()); else d.hidden = true
     }
 
     function preparerJour() {

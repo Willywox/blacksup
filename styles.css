@@ -2327,7 +2327,8 @@ html.mode-soiree .app::after {
 /* Écrans avec un en-tête à droite (chrono) : la bulle descend d'un cran */
 body:has(.ecran.actif .entete-tour) .chat-bouton { top: calc(max(40px, env(safe-area-inset-top)) + 58px); right: max(26px, calc((100vw - 460px) / 2 + 26px)); }
 /* Quand la bulle est là, les grands titres centrés gardent de la place sur les côtés */
-.avec-chat .ecran.centre > .titre, .avec-chat .ecran.centre > .pile-centre > .titre, .avec-chat .titre-centre-haut { padding-left: 52px; padding-right: 52px; }
+.avec-chat .ecran.centre > .titre, .avec-chat .ecran.centre > .pile-centre > .titre, .avec-chat .titre-centre-haut,
+body:has(.chat-bouton:not([hidden])) .ecran.centre > .titre, body:has(.chat-bouton:not([hidden])) .titre-centre-haut { padding-left: 52px; padding-right: 52px; }
 .chat-bouton.ouvert { background: var(--or); color: var(--sur-or); }
 /* Combos de Black's Up */
 .combo { min-height: 38px; margin: -6px 0 0; text-align: center; font-family: var(--serif); font-style: var(--italique); font-weight: 700; font-size: 26px; color: var(--or); }
@@ -2689,3 +2690,14 @@ body.avec-aide .ecran { padding-bottom: 112px; transition: padding-bottom .5s va
 .lien-fermer-en-ligne.confirmer, .so-salle-fermer.confirmer { color: var(--erreur, #e07a6a); }
 .duo-en-ligne .lien-fermer-en-ligne { grid-column: 1 / -1; flex-basis: 100%; }
 body:has(#ecran-accueil.actif) .chat-bouton { display: none; }
+
+/* Votes en direct (Les Dieux) */
+.votes-direct { margin: 12px 0 0; padding: 12px 14px; border: 1px solid rgba(212,175,106,.35); border-radius: 14px; background: rgba(212,175,106,.06); text-align: left; }
+.votes-direct[hidden] { display: none; }
+.votes-direct-titre { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--or, #d4af6a); letter-spacing: .02em; }
+.votes-direct-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 15px; }
+.votes-direct-liste li { display: flex; gap: 8px; align-items: baseline; }
+.votes-direct-fleche { color: var(--discret); }
+.vus-liste small.vote-cible { color: var(--or, #d4af6a); font-weight: 600; }
+@keyframes apparition-vote { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+body:has(.chat-bouton:not([hidden])) .ecran.centre > .surtitre:first-child + .titre { margin-top: 30px; }
