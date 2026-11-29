@@ -577,10 +577,57 @@
     if ($("lien-fermer-en-ligne")) boutonFermer($("lien-fermer-en-ligne"))
     $("lien-rejoindre").addEventListener("click", function () { location.hash = moi ? "#salle" : "#rejoindre" })
     // Raccourci : ouvre la soirée et la salle d'un coup
+    // Créer une partie en ligne : l'hôte donne d'abord son prénom (il joue aussi), sauf s'il anime seulement
+    let photoHote = null
+    function lancerCreation(nom) {
+        fermerHoteJoue()
+        if (nom) {
+            ecrire("blacksup-mon-prenom", nom)
+            if (photoHote) ecrire("blacksup-ma-photo", photoHote)
+            if (window.Soiree && Soiree.hoteJoue) Soiree.hoteJoue(nom, photoHote)
+        }
+        location.hash = "#soiree-joueurs"
+        if (!hote) creerSalle("").catch(function () {})
+    }
+    function majPhotoHote() {
+        const b = $("hote-photo")
+        b.textContent = ""
+        if (photoHote) { const i = document.createElement("img"); i.src = photoHote; i.alt = ""; b.appendChild(i); b.classList.add("a-photo") }
+        else { b.classList.remove("a-photo"); b.innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>' }
+    }
+    function ouvrirHoteJoue() {
+        const f = $("hote-joue")
+        $("hote-nom").value = lire("blacksup-mon-prenom") || ""
+        photoHote = lire("blacksup-ma-photo") || null
+        majPhotoHote()
+        $("hote-creer").disabled = !$("hote-nom").value.trim()
+        f.classList.remove("part"); f.hidden = false
+        setTimeout(function () { $("hote-nom").focus({ preventScroll: true }) }, 60)
+    }
+    function fermerHoteJoue() {
+        const f = $("hote-joue")
+        if (f.hidden) return
+        f.classList.add("part")
+        setTimeout(function () { f.hidden = true; f.classList.remove("part") }, 230)
+    }
+    $("hote-fermer").innerHTML = iconeCroix(20)
+    $("hote-fermer").addEventListener("click", fermerHoteJoue)
+    $("hote-nom").addEventListener("input", function () { $("hote-creer").disabled = !this.value.trim() })
+    $("hote-nom").addEventListener("keydown", function (e) { if (e.key === "Enter" && this.value.trim()) { e.preventDefault(); $("hote-creer").click() } })
+    $("hote-photo").addEventListener("click", function () { $("hote-fichier").click() })
+    $("hote-fichier").addEventListener("change", function () {
+        const f = this.files && this.files[0]
+        this.value = ""
+        if (!f || !window.lirePhotoCarree) return
+        window.lirePhotoCarree(f).then(function (ph) { photoHote = ph; majPhotoHote(); son("trouve") })
+    })
+    $("hote-creer").addEventListener("click", function () { const n = $("hote-nom").value.trim().slice(0, 15); if (n) lancerCreation(n) })
+    $("hote-anime").addEventListener("click", function () { lancerCreation(null) })
+
     $("lien-creer-en-ligne").addEventListener("click", function () {
         const enCours = window.Soiree && Soiree.enCours()
-        location.hash = enCours ? "#soiree" : "#soiree-joueurs"
-        if (!hote) creerSalle("").catch(function () {})
+        if (enCours || hote) { location.hash = enCours ? "#soiree" : "#soiree-joueurs"; if (!hote) creerSalle("").catch(function () {}); return }
+        ouvrirHoteJoue()
     })
 
     // ---------- Rendu de la vue joueur ----------
@@ -1078,6 +1125,7 @@
     RENDUS["dieux"] = function (f, j, p) {
         if (j.phase !== "fin" && j.phase !== "nuit" && p.role) f.appendChild(carteSecrete(p.role === "dieu" ? texteSecret("Tu es un Dieu", p.autres ? (p.autres.length ? "Les autres dieux : " + listeNoms(p.autres) + ". Pas besoin d'ouvrir les yeux cette nuit." : "Tu es le seul dieu.") : "Pendant la nuit, ouvre les yeux pour voir les autres dieux.", true) : texteSecret("Tu es Humain", "Démasquez les dieux avant qu'il soit trop tard."), "Touche pour voir ton rôle (3 secondes)", j.vus ? signalerVu(j.vus) : null))
         if (j.phase === "vus" && j.vus) f.appendChild(listeVus(j.vus, "son rôle"))
+        if (j.vote && j.phase === "vote") f.appendChild(carteInfo("Jour " + j.jour, "Le vote est ouvert", "Tout le monde voit qui vote contre qui, en direct."))
         if (j.vote && j.phase !== "fin") f.appendChild(blocVote(j))
         if ((j.elimines || []).some(function (x) { return estMoi(x.nom) }) && j.phase !== "fin") f.appendChild(carteInfo("", "Tu es éliminé", "Tu te tais jusqu'à la fin."))
         if (j.phase === "nuit") {
@@ -1085,7 +1133,7 @@
             c.classList.add("sl-nuit")
             f.appendChild(c)
         }
-        if (j.phase === "jour") f.appendChild(carteInfo("Jour " + j.jour, "Débat libre", j.dieuxRestants + (j.dieuxRestants > 1 ? " dieux se cachent encore parmi vous." : " dieu se cache encore parmi vous.")))
+        if (j.phase === "jour") f.appendChild(carteInfo("Jour " + j.jour, "Débat libre", j.dieuxRestants + (j.dieuxRestants > 1 ? " dieux se cachent encore parmi vous." : " dieu se cache encore parmi vous.") + " Le vote s'ouvrira quand l'hôte le lancera."))
         if (j.phase === "vote" && !j.vote) f.appendChild(carteInfo("Jour " + j.jour, "La sentence", "L'hôte désigne la personne éliminée."))
         if (j.phase === "revelation" && j.revelation) f.appendChild(carteInfo(j.revelation.nom + " était", j.revelation.role, j.revelation.detail || null))
         if (j.phase === "distribution" || j.phase === "preparation") f.appendChild(carteInfo("", "Les rôles sont distribués…", "Regarde ton rôle en secret."))

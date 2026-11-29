@@ -339,10 +339,11 @@
     function majVotesJour() {
         const p = $("dx-jour-votes")
         p.hidden = !voteDX.actif()
-        p.textContent = "Votes reçus : " + voteDX.compte() + " · chacun peut voter sur son téléphone"
+        $("dx-vers-vote").textContent = voteDX.actif() ? "Ouvrir le vote" : "Désigner la personne éliminée"
+        p.textContent = "Quand le débat est fini, ouvrez le vote : chacun votera sur son téléphone, en direct devant tout le monde."
         let d = $("dx-jour-direct")
         if (!d) { d = document.createElement("div"); d.id = "dx-jour-direct"; d.className = "votes-direct"; p.after(d) }
-        if (voteDX.actif()) rendreVotesDirect(d, voteDX.votes()); else d.hidden = true
+        d.hidden = true
     }
 
     function preparerJour() {
@@ -518,7 +519,7 @@
                     dieuxRestants: vivants().filter(function (j) { return j.dieu }).length,
                     revelation: der && der.elimine ? { nom: der.nom, role: der.dieu ? "Un Dieu" : "Humain", detail: $("dx-rev-detail").textContent } : null,
                     vus: phase === "vus" ? vusDX.public() : null,
-                    vote: (phase === "jour" || phase === "vote") && voteDX.actif() ? voteDX.public() : null,
+                    vote: phase === "vote" && voteDX.actif() ? voteDX.public() : null,   // on ne vote que quand l'hôte ouvre le vote
                     nuit: phase === "nuit" ? { texte: $("dx-nuit-texte").textContent, surtitre: $("dx-nuit-surtitre").textContent } : null,
                     fin: phase === "fin" ? { titre: $("dx-fin-titre").textContent, detail: $("dx-fin-sous-titre").textContent, coulisses: dx.coulisses || null } : null
                 },

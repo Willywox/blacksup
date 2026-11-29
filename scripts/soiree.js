@@ -70,7 +70,9 @@
     }
     function noms() { return S.joueurs.map(function (j) { return j.nom }) }
 
-    window.Soiree = { enCours: enCours, finDeJeu: finDeJeu }
+    let hoteEnAttente = null   // { nom, photo } : l'hôte d'une partie en ligne, ajouté en tête de liste
+    window.Soiree = { enCours: enCours, finDeJeu: finDeJeu,
+        hoteJoue: function (nom, photo) { hoteEnAttente = { nom: nom, photo: photo || null }; if (typeof ajouterHote === "function" && document.getElementById("ecran-soiree-joueurs").classList.contains("actif")) ajouterHote() } }
     window.lirePhotoCarree = function (f) { return lirePhoto(f) }
 
     // ---------- Ambiance festive ----------
@@ -149,6 +151,17 @@
         majPhotoNouveau()
         $("so-lancer").textContent = S ? "Retour à la soirée" : "Lancer la soirée"
         rendreJoueurs()
+        ajouterHote()
+    }
+    function ajouterHote() {
+        if (!hoteEnAttente) return
+        const h = hoteEnAttente
+        hoteEnAttente = null
+        const deja = brouillon.filter(function (j) { return j.nom.toLowerCase() === h.nom.toLowerCase() })[0]
+        if (deja) { if (h.photo && !deja.photo) deja.photo = h.photo }
+        else if (brouillon.length < JOUEURS_MAX) brouillon.unshift({ nom: h.nom, photo: h.photo })
+        rendreJoueurs()
+        if (window.Salle && Salle.actif() && window.diffuserJeu) diffuserJeu()
     }
     function aideJ(texte, alerte) { const a = $("so-aide"); a.textContent = texte; a.classList.toggle("alerte", !!alerte) }
     function rendreJoueurs() {

@@ -2701,3 +2701,10 @@ body:has(#ecran-accueil.actif) .chat-bouton { display: none; }
 .vus-liste small.vote-cible { color: var(--or, #d4af6a); font-weight: 600; }
 @keyframes apparition-vote { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 body:has(.chat-bouton:not([hidden])) .ecran.centre > .surtitre:first-child + .titre { margin-top: 30px; }
+
+/* Fenêtre « Ton prénom ? » de l'hôte */
+.fenetre-hote { gap: 14px; }
+.fenetre-hote .sl-identite { width: 100%; max-width: 340px; }
+.fenetre-hote .pile { width: 100%; max-width: 340px; }
+.hote-fermer { position: absolute; top: max(40px, env(safe-area-inset-top)); right: max(26px, calc((100vw - 460px) / 2 + 26px)); width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: none; border: 1px solid rgba(var(--or-rvb), .45); color: var(--or); cursor: pointer; }
+.hote-anime { background: none; border: 0; font-family: inherit; cursor: pointer; padding: 8px; }
