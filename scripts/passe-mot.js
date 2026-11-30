@@ -266,9 +266,12 @@
         $("pm-revoir-mot").textContent = pm.mots[pm.index]
         const carte = $("pm-carte-secrete")
         carte.classList.remove("visible", "vu")
-        if (carteEnLigne(carte, pm.duos.map(function (_, d) { return donneur(d) }), "Le mot s'affiche sur le téléphone de ceux qui font deviner")) {
-            consigne.textContent = "Le mot s'affiche sur leur téléphone. Les autres, regardez ailleurs !"
-        }
+        const enLignePM = carteEnLigne(carte, pm.duos.map(function (_, d) { return donneur(d) }), "Le mot s'affiche sur le téléphone de ceux qui font deviner")
+        if (enLignePM) consigne.textContent = "Le mot s'affiche sur leur téléphone. Ils lancent quand ils sont prêts."
+        $("pm-prets").textContent = enLignePM ? "Lancer à leur place" : "On a vu, c'est parti"
+        $("pm-prets").classList.toggle("btn-or", !enLignePM); $("pm-prets").classList.toggle("btn-contour", enLignePM)
+        // Tous ceux qui font deviner ont le mot sur leur téléphone : rien à revoir sur celui de l'hôte
+        $("pm-revoir").hidden = enLignePM
         afficher("ecran-pm-revelation")
     }
 
@@ -571,6 +574,7 @@
                     donneurs: pm.duos.map(function (_, d) { return donneur(d) }),
                     points: $("pm-duel-points").textContent,
                     roles: $("pm-duel-roles").textContent,
+                    devineur: phase === "duel" ? devineur(duoActif()) : null,
                     finServeur: phase === "duel" && jauge.active ? jauge.finServeur : null,
                     resultat: phase === "resultat" ? { mot: pm.mots[pm.index], gain: $("pm-res-gain").textContent } : null,
                     fin: phase === "fin" ? { titre: $("pm-fin-titre").textContent } : null,
@@ -579,6 +583,15 @@
                         .sort(function (a, b) { return b.points - a.points })
                 },
                 prives: prives
+            }
+        },
+        surMessage: function (type, de, donnees) {
+            if (type !== "action" || !donnees || !pm.duos || donnees.etape !== pm.index + "-" + pm.indice) return
+            if (!pm.duos.some(function (_, d) { return memeNom(de, donneur(d)) })) return
+            if (donnees.action === "go" && ecranActif("ecran-pm-revelation")) cliquerPour("pm-prets")
+            else if (ecranActif("ecran-pm-duel") && jauge.active) {
+                if (donnees.action === "trouve") cliquerPour("pm-trouve")
+                if (donnees.action === "rate") cliquerPour("pm-rate")
             }
         },
         remplir: function (duos) {

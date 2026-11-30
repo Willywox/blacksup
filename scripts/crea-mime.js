@@ -294,7 +294,9 @@
         $("cm-carte").classList.remove("visible", "vu")
         $("cm-go").disabled = true
         const enLigneCM = carteEnLigne($("cm-carte"), t.joueur, t.joueur + " voit sa phrase sur son téléphone", $("cm-go"))
-        $("cm-tour-consigne").textContent = enLigneCM ? "La phrase s'affiche sur son téléphone." : "Toi seul regardes la phrase !"
+        $("cm-tour-consigne").textContent = enLigneCM ? "La phrase s'affiche sur son téléphone. Il lance le chrono quand il est prêt." : "Toi seul regardes la phrase !"
+        $("cm-go").textContent = enLigneCM ? "Lancer à sa place" : "Lancer le chrono"
+        $("cm-go").classList.toggle("btn-or", !enLigneCM); $("cm-go").classList.toggle("btn-contour", enLigneCM)
         afficher("ecran-cm-tour")
     }
 
@@ -327,6 +329,8 @@
         $("cm-chrono").classList.remove("long", "tres-long")
         majTotalEnCours()
         desarmerAbandon()
+        // Le mime a sa phrase sur son téléphone : rien à revoir sur celui de l'hôte
+        $("cm-revoir").hidden = estEnLigne(t.joueur)
         afficher("ecran-cm-mime")
         setTimeout(function () { demarrerChrono(0) }, reduit ? 0 : 400)
     })
@@ -598,6 +602,12 @@
             return { public: pub, prives: prives }
         },
         surMessage: function (type, de, donnees) {
+            if (type === "action" && donnees && cm.tours[cm.index] && donnees.etape === cm.ecrit + "-" + cm.index && memeNom(de, cm.tours[cm.index].joueur)) {
+                if (donnees.action === "go" && ecranActif("ecran-cm-tour")) cliquerPour("cm-go")
+                else if (donnees.action === "trouve" && ecranActif("ecran-cm-mime")) cliquerPour("cm-trouve")
+                else if (donnees.action === "abandon" && ecranActif("ecran-cm-mime") && chronoCM.actif) { abandonArme = 1; cliquerPour("cm-abandon") }
+                return
+            }
             if (type !== "cm-valider" || !cm.parallele || !donnees) return
             const e = donnees.equipe
             if (e !== 0 && e !== 1 || cm.pret[e]) return

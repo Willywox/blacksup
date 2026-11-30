@@ -69,6 +69,10 @@ let modeAdulte = false
 const JEUX_SOIREE = {}
 // En ligne : ce joueur est-il connecté avec son téléphone ?
 function estEnLigne(nom) { return !!(window.Salle && Salle.estConnecte(nom)) }
+function memeNom(a, b) { return String(a || "").toLowerCase() === String(b || "").toLowerCase() }
+function ecranActif(id) { const e = document.getElementById(id); return !!(e && e.classList.contains("actif")) }
+// Un bouton de l'hôte déclenché depuis le téléphone du joueur actif
+function cliquerPour(id) { const b = document.getElementById(id); if (!b) return; b.disabled = false; b.click(); if (window.diffuserJeu) setTimeout(diffuserJeu, 30) }
 // Carte secrète : si tous ces joueurs sont connectés, ils voient le secret sur leur téléphone
 function carteEnLigne(carte, noms, texte, bouton) {
     noms = [].concat(noms).filter(Boolean)

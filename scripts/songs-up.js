@@ -111,7 +111,9 @@
         $("su-go").disabled = true
         const enLigneSU = carteEnLigne($("su-carte"), su.joueurs[su.fredonneur].nom, su.joueurs[su.fredonneur].nom + " voit le son sur son téléphone", $("su-go"))
         $("su-rev-etiquette").textContent = enLigneSU ? "Au tour de" : "Passe le téléphone à"
-        $("su-rev-consigne").innerHTML = enLigneSU ? "Le son s'affiche sur son téléphone." : "Les autres, <b>ne regardez pas</b>&#160;!"
+        $("su-rev-consigne").innerHTML = enLigneSU ? "Le son s'affiche sur son téléphone. Il lance quand il est prêt." : "Les autres, <b>ne regardez pas</b>&#160;!"
+        $("su-go").textContent = enLigneSU ? "Lancer à sa place" : "Je fredonne\u00A0!"
+        $("su-go").classList.toggle("btn-or", !enLigneSU); $("su-go").classList.toggle("btn-contour", enLigneSU)
     }
 
     carteAMaintenir($("su-carte"), function () { $("su-go").disabled = false })
@@ -130,6 +132,8 @@
         $("su-tour-nom").textContent = su.joueurs[su.fredonneur].nom
         $("su-revoir-son").textContent = s[0] + " · " + s[1]
         $("su-revoir").classList.remove("visible", "vu")
+        // Le fredonneur a le son sur son téléphone : rien à revoir sur celui de l'hôte (qui joue peut-être)
+        $("su-revoir").hidden = estEnLigne(su.joueurs[su.fredonneur].nom)
         cacherBuzz()
         afficher("ecran-su-tour")
         lancerJauge()
@@ -185,6 +189,8 @@
         su.resteBuzz = Math.max(0, jauge.fin - performance.now())
         arreterJauge()
         $("su-buzz-nom").textContent = nom
+        const f = su.joueurs[su.fredonneur].nom
+        $("su-buzz").querySelector(".consigne").textContent = estEnLigne(f) ? "Le chrono est en pause. " + f + " valide sur son téléphone (ou ici)." : "Le chrono est en pause. Bonne réponse ?"
         $("su-buzz").hidden = false
         $("su-actions").hidden = true
         if (typeof Sons !== "undefined" && Sons.buzzer) Sons.buzzer()
@@ -322,6 +328,7 @@
                     objectif: su.objectif,
                     finServeur: phase === "tour" && jauge.active ? jauge.finServeur : null,
                     buzz: phase === "tour" ? (su.buzz || null) : null,
+                    sansTelephone: phase === "tour" ? su.joueurs.filter(function (j, i) { return i !== su.fredonneur && !estEnLigne(j.nom) }).map(function (j) { return j.nom }) : [],
                     refuses: phase === "tour" ? (su.refuses || []) : [],
                     resultat: phase === "resultat" ? { titre: s[0], artiste: s[1], gain: $("su-res-gain").textContent } : null,
                     fin: phase === "fin" ? { titre: $("su-fin-titre").textContent, detail: $("su-fin-sous-titre").textContent } : null,
@@ -336,6 +343,20 @@
                 if (!nom || !jauge.active || su.buzz || !donnees || donnees.numero !== su.tour) return
                 if (nom === su.joueurs[su.fredonneur].nom || su.refuses.indexOf(nom) !== -1) return
                 montrerBuzz(nom)
+                return
+            }
+            if (type === "action" && donnees && donnees.etape === su.tour && memeNom(de, su.joueurs[su.fredonneur].nom)) {
+                const a = String(donnees.action || "")
+                if (a === "go" && ecranActif("ecran-su-revelation")) cliquerPour("su-go")
+                else if (ecranActif("ecran-su-tour")) {
+                    if (a === "oui" && su.buzz) cliquerPour("su-buzz-oui")
+                    else if (a === "non" && su.buzz) cliquerPour("su-buzz-non")
+                    else if (a === "personne" && jauge.active && !su.buzz) cliquerPour("su-personne")
+                    else if (a.indexOf("trouve:") === 0 && jauge.active && !su.buzz) {
+                        const i = su.joueurs.findIndex(function (j) { return memeNom(j.nom, a.slice(7)) })
+                        if (i >= 0 && i !== su.fredonneur) { arreterJauge(); son("trouve"); resultat(i) }
+                    }
+                }
                 return
             }
             if (type === "autre-son" && document.getElementById("ecran-su-revelation").classList.contains("actif") && su.joueurs[su.fredonneur].nom.toLowerCase() === String(de).toLowerCase()) $("su-autre").click()

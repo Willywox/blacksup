@@ -80,6 +80,8 @@
         $("my-vu").disabled = true
         const enLigneMY = carteEnLigne($("my-carte"), conteur().nom, conteur().nom + " voit sa consigne sur son téléphone", $("my-vu"))
         $("my-sec-etiquette").textContent = enLigneMY ? "Au tour de" : "Passe le téléphone à"
+        $("my-vu").textContent = enLigneMY ? "Lancer à sa place" : "C'est vu, je raconte"
+        $("my-vu").classList.toggle("btn-or", !enLigneMY); $("my-vu").classList.toggle("btn-contour", enLigneMY)
         afficher("ecran-my-secret")
     }
     carteAMaintenir($("my-carte"), function () { $("my-vu").disabled = false })
@@ -251,6 +253,11 @@
         },
         surMessage: function (type, de, donnees) {
             if (type === "mytho-vote") { voteTelephone(de, donnees); return }
+            if (type === "action" && donnees && donnees.etape === my.position && my.ordre[my.position] !== undefined && memeNom(de, conteur().nom)) {
+                if (donnees.action === "go" && ecranActif("ecran-my-secret")) cliquerPour("my-vu")
+                if (donnees.action === "vote" && ecranActif("ecran-my-recit")) cliquerPour("my-vers-vote")
+                return
+            }
             if (type === "theme" && document.getElementById("ecran-my-secret").classList.contains("actif") && conteur().nom.toLowerCase() === String(de).toLowerCase()) $("my-autre").click()
         }, remplir: function (joueurs) { liste.remplacer(joueurs) }, presents: liste.noms, ajouter: liste.ajouter }
 

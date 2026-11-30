@@ -150,7 +150,10 @@
         if (j.dieu) {
             titre.className = "dieu"
             titre.textContent = "Tu es un Dieu"
-            expl.textContent = "Pendant la nuit, tu ouvriras les yeux pour découvrir les autres dieux. Cache-toi parmi les humains."
+            const autres = dx.joueurs.filter(function (x) { return x.dieu && x.nom !== j.nom }).map(function (x) { return x.nom })
+            expl.textContent = dx.numerique
+                ? (autres.length ? "Les autres dieux : " + autres.join(", ") + ". Cache-toi parmi les humains." : "Tu es le seul dieu. Cache-toi parmi les humains.")
+                : "Pendant la nuit, tu ouvriras les yeux pour découvrir les autres dieux. Cache-toi parmi les humains."
         } else {
             titre.textContent = "Tu es Humain"
             expl.textContent = "Des dieux se cachent parmi vous. Démasque-les avant qu'il soit trop tard."

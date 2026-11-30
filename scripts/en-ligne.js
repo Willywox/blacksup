@@ -680,6 +680,35 @@
         if (petit) f.appendChild(el("span", "sl-secret-petit", petit))
         return f
     }
+    // Boutons d'action du joueur actif : il pilote son tour depuis son téléphone (l'hôte garde la main en secours)
+    const actionsEnvoyees = {}
+    function boutonsAction(f, j, liste, titre) {
+        const box = el("div", "sl-actions-joueur")
+        if (titre) box.appendChild(el("p", "sl-etiquette", titre))
+        const ligne = el("div", liste.length > 1 ? "actions-tour" : "pile")
+        liste.forEach(function (a) {
+            const cle = j.id + "|" + j.etape + "|" + a.action
+            const b = el("button", "btn btn-grand " + (a.classe || "btn-or"), actionsEnvoyees[cle] ? "Envoyé…" : a.texte)
+            b.type = "button"
+            b.disabled = !!actionsEnvoyees[cle]
+            b.addEventListener("click", function () {
+                if (a.confirmer && !b.classList.contains("confirmer")) { b.classList.add("confirmer"); b.textContent = a.confirmer; setTimeout(function () { if (!b.disabled) { b.classList.remove("confirmer"); b.textContent = a.texte } }, 3500); return }
+                ligne.querySelectorAll(".btn").forEach(function (x) { x.disabled = true })
+                b.textContent = "Envoyé…"
+                actionsEnvoyees[cle] = true
+                son("clic")
+                envoyer("action", { action: a.action, etape: j.etape }).catch(function () {
+                    delete actionsEnvoyees[cle]
+                    ligne.querySelectorAll(".btn").forEach(function (x) { x.disabled = false }); b.textContent = a.texte
+                })
+            })
+            ligne.appendChild(b)
+        })
+        box.appendChild(ligne)
+        f.appendChild(box)
+        return box
+    }
+
     function carteInfo(etiquette, titre, detail) {
         const c = el("div", "sl-carte")
         if (etiquette) c.appendChild(el("p", "sl-etiquette", etiquette))
@@ -917,7 +946,7 @@
             if (etat) {
                 const b = el("div", "sl-a-toi " + etat)
                 b.appendChild(el("p", "sl-a-toi-titre", etat === "toi" ? "C'est à toi !" : "Prépare-toi, c'est bientôt toi"))
-                b.appendChild(el("p", "sl-a-toi-detail", etat === "toi" ? { "blacksup": "Fais deviner un max de mots à ton équipe.", "songs-up": "Regarde ton son et fredonne.", "crea-mime": "Regarde ta phrase et mime !", "mytho": "Regarde ta consigne et raconte." }[j.id] : "Tu passes juste après."))
+                b.appendChild(el("p", "sl-a-toi-detail", etat === "toi" ? { "blacksup": "Prends le téléphone de l'hôte : les mots sont dessus.", "songs-up": "Regarde ton son et fredonne.", "crea-mime": "Regarde ta phrase et mime !", "mytho": "Regarde ta consigne et raconte." }[j.id] : "Tu passes juste après."))
                 f.appendChild(b)
             }
             const cleTour = j.id + "|" + (j.etape || "") + "|" + (actif || "") + "|" + (etat || "")
@@ -1155,6 +1184,8 @@
             }
         }
         if (j.phase === "secret" || j.phase === "recit") f.appendChild(carteInfo("Histoire " + j.histoire, j.conteur + (j.phase === "secret" ? " découvre sa consigne…" : " raconte"), j.theme))
+        if (j.phase === "secret" && estMoi(j.conteur)) boutonsAction(f, j, [{ texte: "C'est vu, je raconte", action: "go" }])
+        if (j.phase === "recit" && estMoi(j.conteur)) boutonsAction(f, j, [{ texte: "Fin de l'histoire, on vote", action: "vote" }])
         if (j.phase === "vote") {
             const joue = (j.scores || []).some(function (s) { return estMoi(s.nom) })
             if (!joue || estMoi(j.conteur)) f.appendChild(carteInfo("Le verdict", "Vrai ou mytho ?", estMoi(j.conteur) ? "Les autres votent… garde ton sérieux." : "Les joueurs votent."))
@@ -1197,12 +1228,22 @@
                 f.appendChild(b)
             }
         }
-        if (j.phase === "revelation") f.appendChild(carteInfo("Son " + j.numero, j.fredonneur + " découvre le son…", null))
+        if (j.phase === "revelation") f.appendChild(carteInfo("Son " + j.numero, j.fredonneur + " découvre le son…", estMoi(j.fredonneur) ? null : j.fredonneur + " lance le chrono quand il est prêt."))
+        if (j.phase === "revelation" && estMoi(j.fredonneur)) boutonsAction(f, j, [{ texte: "Je fredonne !", action: "go" }])
         if (j.phase === "tour") {
             const c = carteInfo("Son " + j.numero, j.buzz ? j.buzz + " a buzzé !" : j.fredonneur + " fredonne", j.buzz ? "Chrono en pause, l'hôte vérifie…" : "Buzze dès que tu as le titre !")
             if (j.finServeur && !j.buzz) c.appendChild(chrono(j.finServeur))
             f.appendChild(c)
             const joue = (j.scores || []).some(function (s) { return estMoi(s.nom) })
+            if (estMoi(j.fredonneur)) {
+                // Le fredonneur connaît le son : c'est lui qui valide
+                if (j.buzz) boutonsAction(f, j, [{ texte: "Raté", action: "non", classe: "btn-erreur" }, { texte: "Bonne réponse", action: "oui" }], j.buzz + " a buzzé : c'est le bon son ?")
+                else {
+                    const sans = (j.sansTelephone || []).filter(function (n) { return !estMoi(n) })
+                    if (sans.length) boutonsAction(f, j, sans.map(function (n) { return { texte: n + " a trouvé", action: "trouve:" + n, classe: "btn-contour" } }), "Trouvé par quelqu'un sans téléphone ?")
+                    boutonsAction(f, j, [{ texte: "Personne ne trouve, on arrête", action: "personne", classe: "btn-erreur", confirmer: "Sûr ? Toucher encore" }])
+                }
+            }
             if (joue && !estMoi(j.fredonneur)) {
                 const refuse = (j.refuses || []).some(estMoi)
                 const b = el("button", "sl-buzzer", refuse ? "Raté… les autres cherchent" : (j.buzz ? (estMoi(j.buzz) ? "Ton buzz est vérifié…" : j.buzz + " a buzzé") : "J'AI TROUVÉ !"))
@@ -1226,8 +1267,11 @@
 
     RENDUS["passe-mot"] = function (f, j, p) {
         if (p.mot && (j.phase === "revelation" || j.phase === "duel")) f.appendChild(carteSecrete(texteSecret(p.mot, "Tu fais deviner ce mot", true), "Touche pour voir le mot (3 secondes)"))
-        if (j.phase === "revelation") f.appendChild(carteInfo("Mot " + j.numero, "Font deviner : " + listeNoms(j.donneurs || []), "Les autres, ne regardez pas le téléphone de l'hôte !"))
+        const donne = (j.donneurs || []).some(estMoi)
+        if (j.phase === "revelation") f.appendChild(carteInfo("Mot " + j.numero, "Font deviner : " + listeNoms(j.donneurs || []), donne ? null : "Ne regardez pas les téléphones de ceux qui font deviner !"))
+        if (j.phase === "revelation" && donne) boutonsAction(f, j, [{ texte: "On a vu, c'est parti", action: "go" }])
         if (j.phase === "duel") { const c = carteInfo("Mot " + j.numero + " · " + j.points, j.roles, null); if (j.finServeur) c.appendChild(chrono(j.finServeur)); f.appendChild(c) }
+        if (j.phase === "duel" && donne) boutonsAction(f, j, [{ texte: "Raté", action: "rate", classe: "btn-erreur" }, { texte: "Trouvé", action: "trouve" }], "La réponse de " + (j.devineur || "ton partenaire") + " ?")
         if (j.phase === "resultat" && j.resultat) f.appendChild(carteInfo("C'était", j.resultat.mot, j.resultat.gain))
         if (j.phase === "fin" && j.fin) f.appendChild(carteInfo("Fin de partie", j.fin.titre, null))
         if (j.scores && j.scores.length) f.appendChild(scores(j.scores, "Les duos"))
@@ -1307,7 +1351,9 @@
         }
         if (p.phrase && (j.phase === "tour" || j.phase === "mime")) f.appendChild(carteSecrete(texteSecret(p.phrase, "Ta phrase à mimer", true), "Touche pour voir ta phrase (3 secondes)"))
         if (j.phase === "tour") f.appendChild(carteInfo("Tour " + j.tour, j.mime + " va mimer", "Pour " + j.equipe))
+        if (j.phase === "tour" && estMoi(j.mime)) boutonsAction(f, j, [{ texte: "Lancer le chrono", action: "go" }])
         if (j.phase === "mime") { const c = carteInfo("Tour " + j.tour, j.mime + " mime", "Pour " + j.equipe + ". Trouvez la phrase exacte !"); c.appendChild(chronoMontant(j.debutServeur, j.cumul, j.chronoActif)); f.appendChild(c) }
+        if (j.phase === "mime" && estMoi(j.mime)) boutonsAction(f, j, [{ texte: "Abandon", action: "abandon", classe: "btn-erreur", confirmer: "+10 min ? Confirmer" }, { texte: "Trouvé", action: "trouve" }], "Ton équipe a trouvé la phrase exacte ?")
         if (j.phase === "resultat" && j.resultat) f.appendChild(carteInfo(j.resultat.titre, j.resultat.phrase, j.resultat.detail))
         if (j.phase === "fin" && j.fin) f.appendChild(carteInfo("Fin de partie", j.fin.titre, j.fin.detail))
         if (j.scores && j.scores.length) f.appendChild(scores(j.scores, "Temps cumulés (le plus bas gagne)"))

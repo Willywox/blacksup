@@ -86,8 +86,40 @@
         const enLigne = window.Salle && Salle.actif() && Salle.connectes().length
         p.hidden = !enLigne
         const n = Object.keys(votes).length
-        p.textContent = "Désignations reçues sur les téléphones : " + n + " / " + (enLigne ? Salle.connectes().length : 0)
+        const tous = candidats()
+        p.textContent = "Désignations reçues : " + n + " / " + (enLigne ? tous.length : 0)
         if (etat === "pointe") $("qdn-pointez").textContent = n ? "Voir les résultats" : "Question suivante"
+        rendreLocaux(enLigne && etat !== "resultats" ? tous.filter(function (x) { return !estEnLigne(x) && !votes[x] }) : [])
+    }
+    // Ceux qui n'ont pas de téléphone (l'hôte, par exemple) désignent ici
+    let designeur = null
+    function rendreLocaux(sans) {
+        const z = $("qdn-locaux")
+        z.textContent = ""
+        if (designeur && sans.indexOf(designeur) === -1) designeur = null
+        z.hidden = !sans.length
+        if (!sans.length) return
+        if (designeur) {
+            const t = document.createElement("p"); t.className = "consigne"; t.innerHTML = "<b></b>, qui désignes-tu ?"; t.querySelector("b").textContent = designeur
+            z.appendChild(t)
+            const g = document.createElement("div"); g.className = "grille-vote"
+            candidats().forEach(function (c) {
+                const b = document.createElement("button"); b.type = "button"; b.className = "choix-vote"; b.textContent = c
+                b.addEventListener("click", function () { votes[designeur] = c; designeur = null; son("trouve"); majVotes(); if (window.diffuserJeu) diffuserJeu() })
+                g.appendChild(b)
+            })
+            z.appendChild(g)
+            const an = document.createElement("button"); an.type = "button"; an.className = "lien-discret"; an.textContent = "Annuler"
+            an.style.cssText = "background:none;border:0;cursor:pointer"
+            an.addEventListener("click", function () { designeur = null; majVotes() })
+            z.appendChild(an)
+            return
+        }
+        sans.forEach(function (n) {
+            const b = document.createElement("button"); b.type = "button"; b.className = "so-bandeau-btn"; b.textContent = n + " · désigner ici"
+            b.addEventListener("click", function () { designeur = n; majVotes() })
+            z.appendChild(b)
+        })
     }
     function afficherResultats() {
         etat = "resultats"
@@ -109,6 +141,7 @@
         })
         $("qdn-carte").hidden = true
         ol.hidden = false
+        $("qdn-locaux").hidden = true; designeur = null
         $("qdn-pointez").textContent = "Question suivante"
         son("fin-manche")
         // Le plus désigné de la soirée aura son titre

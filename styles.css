@@ -2708,3 +2708,8 @@ body:has(.chat-bouton:not([hidden])) .ecran.centre > .surtitre:first-child + .ti
 .fenetre-hote .pile { width: 100%; max-width: 340px; }
 .hote-fermer { position: absolute; top: max(40px, env(safe-area-inset-top)); right: max(26px, calc((100vw - 460px) / 2 + 26px)); width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: none; border: 1px solid rgba(var(--or-rvb), .45); color: var(--or); cursor: pointer; }
 .hote-anime { background: none; border: 0; font-family: inherit; cursor: pointer; padding: 8px; }
+
+/* Qui de nous ? : les joueurs sans téléphone désignent sur l'écran de l'hôte */
+.qdn-locaux { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; width: 100%; }
+.qdn-locaux[hidden] { display: none; }
+.qdn-locaux .consigne, .qdn-locaux .grille-vote { width: 100%; }
