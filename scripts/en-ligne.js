@@ -1231,7 +1231,7 @@
         if (j.phase === "revelation") f.appendChild(carteInfo("Son " + j.numero, j.fredonneur + " découvre le son…", estMoi(j.fredonneur) ? null : j.fredonneur + " lance le chrono quand il est prêt."))
         if (j.phase === "revelation" && estMoi(j.fredonneur)) boutonsAction(f, j, [{ texte: "Je fredonne !", action: "go" }])
         if (j.phase === "tour") {
-            const c = carteInfo("Son " + j.numero, j.buzz ? j.buzz + " a buzzé !" : j.fredonneur + " fredonne", j.buzz ? "Chrono en pause, l'hôte vérifie…" : "Buzze dès que tu as le titre !")
+            const c = carteInfo("Son " + j.numero, j.buzz ? j.buzz + " a buzzé !" : j.fredonneur + " fredonne", j.buzz ? (estMoi(j.fredonneur) ? "Chrono en pause : à toi de dire si c'est bon." : "Chrono en pause, " + j.fredonneur + " vérifie…") : (estMoi(j.fredonneur) ? "Fredonne ! Les autres buzzent sur leur téléphone." : "Buzze dès que tu as le titre !"))
             if (j.finServeur && !j.buzz) c.appendChild(chrono(j.finServeur))
             f.appendChild(c)
             const joue = (j.scores || []).some(function (s) { return estMoi(s.nom) })
