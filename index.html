@@ -24,28 +24,28 @@
             if (apparence) document.documentElement.setAttribute("data-theme", apparence)
         } catch (e) {}
     </script>
-    <link rel="stylesheet" href="styles.css?v=40">
-    <script src="scripts/animations.js?v=40" defer></script>
-    <script src="scripts/app.js?v=40" defer></script>
-    <script src="scripts/sons.js?v=40" defer></script>
-    <script src="scripts/mots.js?v=40" defer></script>
-    <script src="scripts/mots-adultes.js?v=40" defer></script>
-    <script src="scripts/jeu.js?v=40" defer></script>
-    <script src="scripts/outils-joueurs.js?v=40" defer></script>
-    <script src="scripts/passe-mot.js?v=40" defer></script>
-    <script src="scripts/infiltre-paires.js?v=40" defer></script>
-    <script src="scripts/infiltre.js?v=40" defer></script>
-    <script src="scripts/crea-mime.js?v=40" defer></script>
-    <script src="scripts/dieux.js?v=40" defer></script>
-    <script src="scripts/songs.js?v=40" defer></script>
-    <script src="scripts/songs-up.js?v=40" defer></script>
-    <script src="scripts/qui-mytho-contenus.js?v=40" defer></script>
-    <script src="scripts/qui-de-nous.js?v=40" defer></script>
-    <script src="scripts/mytho.js?v=40" defer></script>
-    <script src="scripts/soiree.js?v=40" defer></script>
-    <script src="scripts/en-ligne.js?v=40" defer></script>
-    <script src="scripts/apparence.js?v=40" defer></script>
-    <script src="scripts/adulte.js?v=40" defer></script>
+    <link rel="stylesheet" href="styles.css?v=42">
+    <script src="scripts/animations.js?v=42" defer></script>
+    <script src="scripts/app.js?v=42" defer></script>
+    <script src="scripts/sons.js?v=42" defer></script>
+    <script src="scripts/mots.js?v=42" defer></script>
+    <script src="scripts/mots-adultes.js?v=42" defer></script>
+    <script src="scripts/jeu.js?v=42" defer></script>
+    <script src="scripts/outils-joueurs.js?v=42" defer></script>
+    <script src="scripts/passe-mot.js?v=42" defer></script>
+    <script src="scripts/infiltre-paires.js?v=42" defer></script>
+    <script src="scripts/infiltre.js?v=42" defer></script>
+    <script src="scripts/crea-mime.js?v=42" defer></script>
+    <script src="scripts/dieux.js?v=42" defer></script>
+    <script src="scripts/songs.js?v=42" defer></script>
+    <script src="scripts/songs-up.js?v=42" defer></script>
+    <script src="scripts/qui-mytho-contenus.js?v=42" defer></script>
+    <script src="scripts/qui-de-nous.js?v=42" defer></script>
+    <script src="scripts/mytho.js?v=42" defer></script>
+    <script src="scripts/soiree.js?v=42" defer></script>
+    <script src="scripts/en-ligne.js?v=42" defer></script>
+    <script src="scripts/apparence.js?v=42" defer></script>
+    <script src="scripts/adulte.js?v=42" defer></script>
 </head>
 <body>
     <main class="app">
@@ -597,7 +597,8 @@
             </button>
 
             <div class="pousse"></div>
-            <div class="actions-tour">
+            <p class="info-bas" id="pm-juge" hidden></p>
+            <div class="actions-tour" id="pm-actions">
                 <button id="pm-rate" class="btn btn-erreur btn-grand" type="button" data-son="aucun">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
                     Raté

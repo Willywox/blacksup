@@ -2730,3 +2730,4 @@ body:has(.chat-bouton:not([hidden])) .ecran.centre > .surtitre:first-child + .ti
 .pm-changer { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .pm-changer:empty { display: none; }
 .pm-changer .info-bas { width: 100%; margin: 0; }
+#pm-actions[hidden] { display: none; }

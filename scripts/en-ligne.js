@@ -1275,13 +1275,15 @@
         const donne = (j.donneurs || []).some(estMoi)
         if (j.phase === "revelation") f.appendChild(carteInfo("Mot " + j.numero, "Font deviner : " + listeNoms(j.donneurs || []), donne ? null : "Ne regardez pas les téléphones de ceux qui font deviner !"))
         if (j.phase === "revelation" && donne) {
-            boutonsAction(f, j, [{ texte: "On a vu, c'est parti", action: "go" }])
+            const prets = j.prets || [], nd = (j.donneurs || []).length
+            if (prets.some(estMoi)) f.appendChild(el("p", "sl-detail", "Tu as vu le mot ✓ · " + prets.length + " / " + nd + " prêts. Le duel part quand tout le monde a vu."))
+            else boutonsAction(f, j, [{ texte: "C'est bon, j'ai vu", action: "go" }], nd > 1 ? prets.length + " / " + nd + " prêts" : null)
             const n = (j.donneurs || []).length, oui = (j.changer || []).length
             if ((j.changer || []).some(estMoi)) f.appendChild(el("p", "sl-detail", "Tu as demandé un autre mot · " + oui + " / " + n + " d'accord. Il change si tout le monde est d'accord."))
             else boutonsAction(f, j, [{ texte: "Je ne connais pas ce mot", action: "changer", classe: "btn-contour" }], n > 1 ? "Personne ne le connaît ? Il change à l'unanimité" + (oui ? " · " + oui + " / " + n + " d'accord" : "") : null)
         }
         if (j.phase === "duel") { const c = carteInfo("Mot " + j.numero + " · " + j.points, j.roles, null); if (j.finServeur) c.appendChild(chrono(j.finServeur)); f.appendChild(c) }
-        if (j.phase === "duel" && donne) boutonsAction(f, j, [{ texte: "Raté", action: "rate", classe: "btn-erreur" }, { texte: "Trouvé", action: "trouve" }], "La réponse de " + (j.devineur || "ton partenaire") + " ?")
+        if (j.phase === "duel" && j.donneurActif && estMoi(j.donneurActif)) boutonsAction(f, j, [{ texte: "Raté", action: "rate", classe: "btn-erreur" }, { texte: "Trouvé", action: "trouve" }], "La réponse de " + (j.devineur || "ton partenaire") + " ?")
         if (j.phase === "resultat" && j.resultat) f.appendChild(carteInfo("C'était", j.resultat.mot, j.resultat.gain))
         if (j.phase === "fin" && j.fin) f.appendChild(carteInfo("Fin de partie", j.fin.titre, null))
         if (j.scores && j.scores.length) f.appendChild(scores(j.scores, "Les duos"))

@@ -242,11 +242,34 @@
     // ---------- Changer de mot, à l'unanimité de ceux qui font deviner ----------
     function etapePM() { return pm.index + "-" + pm.indice + "-" + (pm.version || 0) }
     function donneursPM() { return pm.duos.map(function (_, d) { return donneur(d) }) }
+    // Chacun de ceux qui font deviner confirme qu'il a vu le mot : le duel part quand tout le monde est prêt
+    function attenteEnLigne() { return !!(window.Salle && Salle.actif() && donneursPM().some(estEnLigne)) }
+    function marquerPret(nom) {
+        if (!pm.prets || pm.prets[nom] || !ecranActif("ecran-pm-revelation")) return
+        pm.prets[nom] = true
+        son("clic")
+        if (donneursPM().every(function (x) { return pm.prets[x] })) { lancerDuel(); return }
+        majChanger()
+        if (window.diffuserJeu) diffuserJeu()
+    }
+    function lancerDuel() { pm.changer = null; pm.prets = null; preparerIndice() }
     function majChanger() {
         const z = $("pm-changer")
         z.textContent = ""
         if (!pm.changer) return
         const tous = donneursPM()
+        if (attenteEnLigne()) {
+            const pr = document.createElement("p"); pr.className = "info-bas"
+            pr.textContent = "Chacun confirme qu'il a vu le mot : " + tous.map(function (x) { return x + (pm.prets[x] ? " ✓" : " …") }).join(" · ")
+            z.appendChild(pr)
+            tous.forEach(function (x) {
+                if (pm.prets[x] || estEnLigne(x)) return
+                const b = document.createElement("button"); b.type = "button"; b.className = "so-bandeau-btn"
+                b.textContent = x + " a vu"
+                b.addEventListener("click", function () { marquerPret(x) })
+                z.appendChild(b)
+            })
+        }
         const t = document.createElement("p"); t.className = "info-bas"
         const n = tous.filter(function (x) { return pm.changer[x] }).length
         t.textContent = "Personne ne connaît ce mot ? Il change si " + (tous.length > 1 ? "tous ceux qui font deviner sont d'accord" : "tu le demandes") + (n ? " · " + n + " / " + tous.length + " d'accord" : "")
@@ -276,6 +299,7 @@
         pm.mots[pm.index] = libres[Math.floor(Math.random() * libres.length)]
         pm.version = (pm.version || 0) + 1
         pm.changer = {}
+        pm.prets = {}
         $("pm-mot").textContent = pm.mots[pm.index]
         $("pm-revoir-mot").textContent = pm.mots[pm.index]
         $("pm-carte-secrete").classList.remove("visible", "vu")
@@ -287,6 +311,7 @@
     function preparerRevelation() {
         pm.indice = 1
         pm.changer = {}
+        pm.prets = {}
         $("pm-rev-numero").textContent = "Mot " + (pm.index + 1) + " sur " + pm.nbMots
         const liste = $("pm-rev-donneurs")
         liste.textContent = ""
@@ -314,10 +339,14 @@
         carte.classList.remove("visible", "vu")
         const enLignePM = carteEnLigne(carte, pm.duos.map(function (_, d) { return donneur(d) }), "Le mot s'affiche sur le téléphone de ceux qui font deviner")
         if (enLignePM) consigne.textContent = "Le mot s'affiche sur leur téléphone. Ils lancent quand ils sont prêts."
-        $("pm-prets").textContent = enLignePM ? "Lancer à leur place" : "On a vu, c'est parti"
+        $("pm-prets").textContent = enLignePM ? "Lancer sans attendre" : "On a vu, c'est parti"
         $("pm-prets").classList.toggle("btn-or", !enLignePM); $("pm-prets").classList.toggle("btn-contour", enLignePM)
         // Tous ceux qui font deviner ont le mot sur leur téléphone : rien à revoir sur celui de l'hôte
         $("pm-revoir").hidden = enLignePM
+        // Dès qu'un de ceux qui font deviner a son téléphone, chacun confirme : le bouton de l'hôte devient un secours
+        const attendre = attenteEnLigne()
+        $("pm-prets").textContent = attendre ? "Lancer sans attendre" : "On a vu, c'est parti"
+        $("pm-prets").classList.toggle("btn-or", !attendre); $("pm-prets").classList.toggle("btn-contour", attendre)
         majChanger()
         afficher("ecran-pm-revelation")
     }
@@ -344,7 +373,10 @@
     appuiLong($("pm-carte-secrete"), function () { son("clic") })
     appuiLong($("pm-revoir"))
 
-    $("pm-prets").addEventListener("click", function () { pm.changer = null; preparerIndice() })
+    $("pm-prets").addEventListener("click", function () {
+        // En ligne avec des joueurs hors téléphone : le bouton principal sert de « tout le monde a vu »
+        lancerDuel()
+    })
 
     // ---------- 2. Le duel : un indice, une réponse ----------
     function preparerIndice() {
@@ -355,6 +387,11 @@
         $("pm-num-indice").textContent = pm.indice
         remplirDuo($("pm-duel-duo"), d)
         $("pm-duel-roles").textContent = donneur(d) + " donne un mot · " + devineur(d) + " propose"
+        // Celui qui donne l'indice a son téléphone : lui seul juge la réponse (personne d'autre ne peut saboter)
+        const juge = estEnLigne(donneur(d))
+        $("pm-actions").hidden = juge
+        $("pm-juge").hidden = !juge
+        $("pm-juge").textContent = juge ? donneur(d) + " dit sur son téléphone si " + devineur(d) + " a trouvé." : ""
 
         const pastilles = $("pm-indices")
         pastilles.textContent = ""
@@ -618,6 +655,8 @@
                     phase: phase,
                     etape: etapePM(),
                     changer: phase === "revelation" && pm.changer ? Object.keys(pm.changer) : [],
+                    prets: phase === "revelation" && pm.prets ? Object.keys(pm.prets) : [],
+                    donneurActif: phase === "duel" ? donneur(duoActif()) : null,
                     numero: (pm.index + 1) + " / " + pm.nbMots,
                     donneurs: pm.duos.map(function (_, d) { return donneur(d) }),
                     points: $("pm-duel-points").textContent,
@@ -638,8 +677,9 @@
             const qui = donneursPM().filter(function (x) { return memeNom(de, x) })[0]
             if (!qui) return
             if (donnees.action === "changer" && ecranActif("ecran-pm-revelation")) demanderChangement(qui)
-            else if (donnees.action === "go" && ecranActif("ecran-pm-revelation")) cliquerPour("pm-prets")
-            else if (ecranActif("ecran-pm-duel") && jauge.active) {
+            else if (donnees.action === "go" && ecranActif("ecran-pm-revelation")) marquerPret(qui)
+            // Seul celui qui donne l'indice en ce moment juge la réponse de son partenaire (pas de sabotage adverse)
+            else if (ecranActif("ecran-pm-duel") && jauge.active && memeNom(qui, donneur(duoActif()))) {
                 if (donnees.action === "trouve") cliquerPour("pm-trouve")
                 if (donnees.action === "rate") cliquerPour("pm-rate")
             }
