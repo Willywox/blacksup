@@ -2713,3 +2713,20 @@ body:has(.chat-bouton:not([hidden])) .ecran.centre > .surtitre:first-child + .ti
 .qdn-locaux { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; width: 100%; }
 .qdn-locaux[hidden] { display: none; }
 .qdn-locaux .consigne, .qdn-locaux .grille-vote { width: 100%; }
+
+/* Black's Up joué sur le téléphone du joueur */
+#ecran-tour.delegue #carte-mot, #ecran-tour.delegue .actions-tour { display: none; }
+.tour-delegue .mot { font-size: 30px; }
+.sl-bu-tour { display: flex; flex-direction: column; gap: 14px; align-items: stretch; text-align: center; }
+.sl-bu-haut { display: flex; justify-content: space-between; align-items: baseline; }
+.sl-bu-chrono { font-family: var(--serif); font-size: 34px; color: var(--or); margin: 0; }
+.sl-bu-compte { margin: 0; color: var(--texte-2); font-size: 14px; }
+.sl-bu-carte { padding: 28px 16px; border: 1px solid rgba(var(--or-rvb), .45); border-radius: 22px; background: var(--surface, rgba(255,255,255,.04)); min-height: 150px; display: flex; flex-direction: column; justify-content: center; gap: 8px; user-select: none; -webkit-user-select: none; touch-action: none; }
+.sl-bu-mot { margin: 0; font-family: var(--serif); font-size: 38px; line-height: 1.15; color: var(--texte); transition: opacity .6s; }
+.sl-bu-mot.long { font-size: 28px; }
+.sl-bu-carte.efface:not(.revoir) .sl-bu-mot { opacity: 0; }
+.sl-bu-carte.efface:not(.revoir)::after { content: "Garder le doigt pour revoir"; font-size: 13px; color: var(--discret); }
+
+.pm-changer { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.pm-changer:empty { display: none; }
+.pm-changer .info-bas { width: 100%; margin: 0; }

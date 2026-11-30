@@ -239,8 +239,54 @@
     })
 
     // ---------- 1. Révélation du mot (en secret) ----------
+    // ---------- Changer de mot, à l'unanimité de ceux qui font deviner ----------
+    function etapePM() { return pm.index + "-" + pm.indice + "-" + (pm.version || 0) }
+    function donneursPM() { return pm.duos.map(function (_, d) { return donneur(d) }) }
+    function majChanger() {
+        const z = $("pm-changer")
+        z.textContent = ""
+        if (!pm.changer) return
+        const tous = donneursPM()
+        const t = document.createElement("p"); t.className = "info-bas"
+        const n = tous.filter(function (x) { return pm.changer[x] }).length
+        t.textContent = "Personne ne connaît ce mot ? Il change si " + (tous.length > 1 ? "tous ceux qui font deviner sont d'accord" : "tu le demandes") + (n ? " · " + n + " / " + tous.length + " d'accord" : "")
+        z.appendChild(t)
+        tous.forEach(function (x) {
+            if (pm.changer[x] || estEnLigne(x)) return
+            const b = document.createElement("button"); b.type = "button"; b.className = "so-bandeau-btn"
+            b.textContent = x + " ne connaît pas"
+            b.addEventListener("click", function () { demanderChangement(x) })
+            z.appendChild(b)
+        })
+    }
+    function demanderChangement(nom) {
+        if (!pm.changer || pm.changer[nom]) return
+        pm.changer[nom] = true
+        son("clic")
+        if (donneursPM().every(function (x) { return pm.changer[x] })) changerMot()
+        else majChanger()
+        if (window.diffuserJeu) diffuserJeu()
+    }
+    function changerMot() {
+        const source = modeAdulte ? MOTS_PM_ADULTES : MOTS_PM
+        pm.vus = pm.vus || []
+        pm.vus.push(pm.mots[pm.index])
+        const libres = source.filter(function (m) { return pm.mots.indexOf(m) === -1 && pm.vus.indexOf(m) === -1 })
+        if (!libres.length) return
+        pm.mots[pm.index] = libres[Math.floor(Math.random() * libres.length)]
+        pm.version = (pm.version || 0) + 1
+        pm.changer = {}
+        $("pm-mot").textContent = pm.mots[pm.index]
+        $("pm-revoir-mot").textContent = pm.mots[pm.index]
+        $("pm-carte-secrete").classList.remove("visible", "vu")
+        son("lancer")
+        animer($("pm-carte-secrete"), [{ transform: "rotateY(0)" }, { transform: "rotateY(90deg)" }, { transform: "rotateY(0)" }], { duration: 420, easing: "ease-in-out" })
+        majChanger()
+    }
+
     function preparerRevelation() {
         pm.indice = 1
+        pm.changer = {}
         $("pm-rev-numero").textContent = "Mot " + (pm.index + 1) + " sur " + pm.nbMots
         const liste = $("pm-rev-donneurs")
         liste.textContent = ""
@@ -272,6 +318,7 @@
         $("pm-prets").classList.toggle("btn-or", !enLignePM); $("pm-prets").classList.toggle("btn-contour", enLignePM)
         // Tous ceux qui font deviner ont le mot sur leur téléphone : rien à revoir sur celui de l'hôte
         $("pm-revoir").hidden = enLignePM
+        majChanger()
         afficher("ecran-pm-revelation")
     }
 
@@ -297,7 +344,7 @@
     appuiLong($("pm-carte-secrete"), function () { son("clic") })
     appuiLong($("pm-revoir"))
 
-    $("pm-prets").addEventListener("click", function () { preparerIndice() })
+    $("pm-prets").addEventListener("click", function () { pm.changer = null; preparerIndice() })
 
     // ---------- 2. Le duel : un indice, une réponse ----------
     function preparerIndice() {
@@ -569,7 +616,8 @@
             return {
                 public: {
                     phase: phase,
-                    etape: pm.index + "-" + pm.indice,
+                    etape: etapePM(),
+                    changer: phase === "revelation" && pm.changer ? Object.keys(pm.changer) : [],
                     numero: (pm.index + 1) + " / " + pm.nbMots,
                     donneurs: pm.duos.map(function (_, d) { return donneur(d) }),
                     points: $("pm-duel-points").textContent,
@@ -586,9 +634,11 @@
             }
         },
         surMessage: function (type, de, donnees) {
-            if (type !== "action" || !donnees || !pm.duos || donnees.etape !== pm.index + "-" + pm.indice) return
-            if (!pm.duos.some(function (_, d) { return memeNom(de, donneur(d)) })) return
-            if (donnees.action === "go" && ecranActif("ecran-pm-revelation")) cliquerPour("pm-prets")
+            if (type !== "action" || !donnees || !pm.duos || donnees.etape !== etapePM()) return
+            const qui = donneursPM().filter(function (x) { return memeNom(de, x) })[0]
+            if (!qui) return
+            if (donnees.action === "changer" && ecranActif("ecran-pm-revelation")) demanderChangement(qui)
+            else if (donnees.action === "go" && ecranActif("ecran-pm-revelation")) cliquerPour("pm-prets")
             else if (ecranActif("ecran-pm-duel") && jauge.active) {
                 if (donnees.action === "trouve") cliquerPour("pm-trouve")
                 if (donnees.action === "rate") cliquerPour("pm-rate")

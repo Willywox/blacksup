@@ -779,7 +779,8 @@
         const peutVoter = jeu.vote && (jeu.vivants || []).some(estMoi) && !(jeu.vote.votants || []).some(estMoi)
         const voteMytho = jeu.id === "mytho" && jeu.phase === "vote" && !estMoi(jeu.conteur) && !(jeu.votants || []).some(estMoi) && votesMytho[jeu.position + "-" + jeu.conteur] === undefined
         const voteQdn = jeu.id === "qui-de-nous" && jeu.phase !== "resultats" && (jeu.candidats || []).length && !(jeu.votants || []).some(estMoi) && !votesQdn["q" + jeu.numero]
-        const avecChamps = pub.vue === "vote" || (pub.vue === "jeu" && (peutVoter || voteMytho || voteQdn || (jeu.id === "crea-mime" && jeu.phase === "ecriture" && (jeu.parallele ? (jeu.ecritures || []).some(function (x) { return !x.pret && x.auteurs.some(estMoi) }) : (jeu.auteurs || []).some(estMoi))) || (jeu.id === "infiltre" && jeu.phase === "white" && vue.prive && vue.prive.deviner)))
+        const tourBU = jeu.id === "blacksup" && jeu.phase === "tour" && vue.prive && vue.prive.mots
+        const avecChamps = pub.vue === "vote" || (pub.vue === "jeu" && (tourBU || peutVoter || voteMytho || voteQdn || (jeu.id === "crea-mime" && jeu.phase === "ecriture" && (jeu.parallele ? (jeu.ecritures || []).some(function (x) { return !x.pret && x.auteurs.some(estMoi) }) : (jeu.auteurs || []).some(estMoi))) || (jeu.id === "infiltre" && jeu.phase === "white" && vue.prive && vue.prive.deviner)))
         if (avecChamps && cle === derniereCle) { majChampsPartages(); return }
         derniereCle = cle
         chronos = []
@@ -938,7 +939,7 @@
         // C'est à toi / c'est bientôt toi
         const ACTIFS = { "blacksup": ["joueur", ["intro", "tour"]], "songs-up": ["fredonneur", ["revelation", "tour"]], "crea-mime": ["mime", ["tour", "mime"]], "mytho": ["conteur", ["secret", "recit"]] }
         const regle = ACTIFS[j.id]
-        if (regle && j.phase !== "fin") {
+        if (regle && j.phase !== "fin" && !(j.id === "blacksup" && j.phase === "tour" && p.mots)) {
             const actif = j[regle[0]], phaseActive = regle[1].indexOf(j.phase) !== -1
             let etat = null
             if (actif && estMoi(actif) && phaseActive) etat = "toi"
@@ -946,7 +947,7 @@
             if (etat) {
                 const b = el("div", "sl-a-toi " + etat)
                 b.appendChild(el("p", "sl-a-toi-titre", etat === "toi" ? "C'est à toi !" : "Prépare-toi, c'est bientôt toi"))
-                b.appendChild(el("p", "sl-a-toi-detail", etat === "toi" ? { "blacksup": "Prends le téléphone de l'hôte : les mots sont dessus.", "songs-up": "Regarde ton son et fredonne.", "crea-mime": "Regarde ta phrase et mime !", "mytho": "Regarde ta consigne et raconte." }[j.id] : "Tu passes juste après."))
+                b.appendChild(el("p", "sl-a-toi-detail", etat === "toi" ? { "blacksup": "Les mots s'affichent sur ton téléphone. Fais-en deviner un max !", "songs-up": "Regarde ton son et fredonne.", "crea-mime": "Regarde ta phrase et mime !", "mytho": "Regarde ta consigne et raconte." }[j.id] : "Tu passes juste après."))
                 f.appendChild(b)
             }
             const cleTour = j.id + "|" + (j.etape || "") + "|" + (actif || "") + "|" + (etat || "")
@@ -960,7 +961,10 @@
             c.appendChild(el("span", "sl-symbole " + (mienne.couleur || ""), mienne.signe || ""))
             const t = el("div")
             t.appendChild(el("p", "sl-etiquette", "Ton équipe"))
-            t.appendChild(el("p", "sl-equipe-nom", mienne.nom + " · " + listeNoms(mienne.noms.filter(function (n) { return !estMoi(n) })) ))
+            const avec = mienne.noms.filter(function (n) { return !estMoi(n) })
+            // Un nom d'équipe fait de prénoms (« Nadia & Wil ») ne se répète pas
+            const nomPrenoms = mienne.noms.every(function (n) { return mienne.nom.indexOf(n) !== -1 })
+            t.appendChild(el("p", "sl-equipe-nom", nomPrenoms ? (avec.length ? "Avec " + listeNoms(avec) : mienne.nom) : mienne.nom + (avec.length ? " · avec " + listeNoms(avec) : "")))
             c.appendChild(t)
             f.appendChild(c)
         } else if (j.equipes && j.equipes.length && j.phase === "preparation") {
@@ -999,7 +1003,8 @@
     function rafraichirChronos() {
         const t = maintenantServeur()
         chronos.forEach(function (c) {
-            if (c.dataset.fin) {
+            if (c.dataset.fin === "0") c.textContent = "…"
+            else if (c.dataset.fin) {
                 const s = Math.max(0, Math.ceil((+c.dataset.fin - t) / 1000))
                 c.textContent = (c.dataset.libelle ? c.dataset.libelle + " " : "") + s + " s"
             } else {
@@ -1269,7 +1274,12 @@
         if (p.mot && (j.phase === "revelation" || j.phase === "duel")) f.appendChild(carteSecrete(texteSecret(p.mot, "Tu fais deviner ce mot", true), "Touche pour voir le mot (3 secondes)"))
         const donne = (j.donneurs || []).some(estMoi)
         if (j.phase === "revelation") f.appendChild(carteInfo("Mot " + j.numero, "Font deviner : " + listeNoms(j.donneurs || []), donne ? null : "Ne regardez pas les téléphones de ceux qui font deviner !"))
-        if (j.phase === "revelation" && donne) boutonsAction(f, j, [{ texte: "On a vu, c'est parti", action: "go" }])
+        if (j.phase === "revelation" && donne) {
+            boutonsAction(f, j, [{ texte: "On a vu, c'est parti", action: "go" }])
+            const n = (j.donneurs || []).length, oui = (j.changer || []).length
+            if ((j.changer || []).some(estMoi)) f.appendChild(el("p", "sl-detail", "Tu as demandé un autre mot · " + oui + " / " + n + " d'accord. Il change si tout le monde est d'accord."))
+            else boutonsAction(f, j, [{ texte: "Je ne connais pas ce mot", action: "changer", classe: "btn-contour" }], n > 1 ? "Personne ne le connaît ? Il change à l'unanimité" + (oui ? " · " + oui + " / " + n + " d'accord" : "") : null)
+        }
         if (j.phase === "duel") { const c = carteInfo("Mot " + j.numero + " · " + j.points, j.roles, null); if (j.finServeur) c.appendChild(chrono(j.finServeur)); f.appendChild(c) }
         if (j.phase === "duel" && donne) boutonsAction(f, j, [{ texte: "Raté", action: "rate", classe: "btn-erreur" }, { texte: "Trouvé", action: "trouve" }], "La réponse de " + (j.devineur || "ton partenaire") + " ?")
         if (j.phase === "resultat" && j.resultat) f.appendChild(carteInfo("C'était", j.resultat.mot, j.resultat.gain))
@@ -1387,7 +1397,69 @@
         })
     }
 
-    RENDUS["blacksup"] = function (f, j) {
+    // Black's Up : le joueur fait deviner sur son propre téléphone
+    let buTour = null   // { etape, k, fini }
+    function tourBlacksUp(f, j, p) {
+        if (!buTour || buTour.etape !== p.etape) buTour = { etape: p.etape, k: 0, fini: false }
+        const box = el("div", "sl-bu-tour")
+        const haut = el("div", "sl-bu-haut")
+        const ch = chrono(p.fin); ch.classList.add("sl-bu-chrono")
+        haut.appendChild(ch)
+        const compte = el("p", "sl-bu-compte", "")
+        haut.appendChild(compte)
+        box.appendChild(haut)
+        const carte = el("div", "sl-bu-carte")
+        carte.appendChild(el("p", "sl-etiquette", "Fais deviner"))
+        const mot = el("p", "sl-bu-mot", "")
+        carte.appendChild(mot)
+        box.appendChild(carte)
+        const combo = el("p", "combo", "")
+        box.appendChild(combo)
+        const ligne = el("div", "actions-tour")
+        const err = el("button", "btn btn-erreur btn-grand", "Erreur"); err.type = "button"
+        const ok = el("button", "btn btn-or btn-grand", "Trouvé"); ok.type = "button"
+        ligne.appendChild(err); ligne.appendChild(ok)
+        box.appendChild(ligne)
+        let efface = null
+        function envoyerEtat(fin) { envoyer("bu", { etape: buTour.etape, n: buTour.k, fin: fin || null }).catch(function () { setTimeout(function () { envoyerEtat(fin) }, 600) }) }
+        function maj(anime) {
+            const n = buTour.k
+            compte.textContent = n + (n > 1 ? " mots trouvés" : " mot trouvé")
+            combo.textContent = nomCombo(n); combo.className = "combo niveau-" + Math.min(n, 8) + (anime && n ? " eclate" : "")
+            clearTimeout(efface); carte.classList.remove("efface")
+            if (buTour.fini) { mot.textContent = buTour.k >= p.mots.length ? "Chapeau vide !" : "Tour terminé"; err.disabled = ok.disabled = true; return }
+            const m = p.mots[buTour.k] || ""
+            mot.textContent = m
+            mot.classList.toggle("long", m.length > 18)
+            // Manche 3 (Mimez) : le mot s'efface après 2 s, garder le doigt pour le revoir
+            if (p.manche === 2) efface = setTimeout(function () { carte.classList.add("efface") }, 2000)
+        }
+        carte.addEventListener("pointerdown", function () { carte.classList.add("revoir") })
+        ;["pointerup", "pointerleave", "pointercancel"].forEach(function (t) { carte.addEventListener(t, function () { carte.classList.remove("revoir") }) })
+        ok.addEventListener("click", function () {
+            if (buTour.fini) return
+            buTour.k++
+            if (typeof Sons !== "undefined" && Sons.combo && !Sons.estMuet()) Sons.combo(buTour.k); else son("trouve")
+            if (buTour.k >= p.mots.length) { buTour.fini = true; envoyerEtat("tous") } else envoyerEtat(null)
+            maj(true)
+        })
+        err.addEventListener("click", function () {
+            if (buTour.fini) return
+            if (!err.classList.contains("confirmer")) { err.classList.add("confirmer"); err.textContent = "Sûr ? Fin du tour"; setTimeout(function () { err.classList.remove("confirmer"); err.textContent = "Erreur" }, 2500); return }
+            buTour.fini = true; son("erreur"); envoyerEtat("erreur"); maj(false)
+        })
+        // Fin du temps : on envoie le compte final
+        const veille = setInterval(function () {
+            if (!document.body.contains(box)) { clearInterval(veille); return }
+            if (!buTour.fini && p.fin && maintenantServeur() >= p.fin) { buTour.fini = true; envoyerEtat("temps"); maj(false); clearInterval(veille) }
+        }, 200)
+        maj(false)
+        f.appendChild(box)
+    }
+
+    RENDUS["blacksup"] = function (f, j, p) {
+        if (j.phase === "tour" && p && p.mots && estMoi(j.delegue)) { tourBlacksUp(f, j, p); return }
+        if (j.phase === "intro" && j.joueur && estMoi(j.joueur)) boutonsAction(f, j, [{ texte: "C'est parti !", action: "go" }], "Tu fais deviner sur ton téléphone")
         if (j.phase === "preparation" && !(j.equipes || []).length) f.appendChild(carteInfo("", "Les équipes se forment…", null))
         if (j.manche && !j.fin) {
             const c = carteInfo("Manche " + j.numeroManche + " · " + j.manche, j.joueur ? j.joueur + " fait deviner" : "Au tour de " + j.equipe, j.equipe ? "Pour " + j.equipe + " · " + j.restants + " mots restants" : null)

@@ -215,6 +215,11 @@ function preparerIntro() {
     document.querySelectorAll("#ecran-intro .progression span").forEach(function (s, i) {
         s.className = i < partie.manche ? "faite" : (i === partie.manche ? "encours" : "")
     })
+    partie.tourNo = (partie.tourNo || 0) + 1
+    // Le joueur a son téléphone : il lance et joue son tour dessus
+    const surTel = !!(joueur && estEnLigne(joueur))
+    $("btn-go").textContent = surTel ? "Lancer à sa place" : "C'est parti"
+    $("btn-go").classList.toggle("btn-or", !surTel); $("btn-go").classList.toggle("btn-contour", surTel)
     afficher("ecran-intro")
 }
 
@@ -228,6 +233,12 @@ function commencerTour() {
     remplirEquipe($("tour-equipe"), partie.equipe, joueurTour ? joueurTour + " · " : "")
     $("tour-manche").textContent = "Manche " + (partie.manche + 1) + " · " + MANCHES[partie.manche].nom
     majCompteur(false)
+    // Le joueur a son téléphone : les mots s'affichent chez lui seulement, il joue son tour dessus
+    chrono.finServeur = 0
+    partie.delegue = joueurTour && estEnLigne(joueurTour) ? { joueur: joueurTour, etape: partie.tourNo, mots: partie.chapeau.slice(), attente: null } : null
+    $("ecran-tour").classList.toggle("delegue", !!partie.delegue)
+    $("tour-delegue").hidden = !partie.delegue
+    if (partie.delegue) $("tour-delegue-nom").textContent = joueurTour
     ecrireMot(partie.chapeau[0])
     $("chrono").classList.remove("urgent", "fini")
     $("anneau").style.strokeDashoffset = 0
@@ -297,6 +308,8 @@ function lancerChrono() {
     chrono.derniereSeconde = partie.duree
     chrono.enCours = true
     chrono.image = requestAnimationFrame(boucleChrono)
+    // Tour sur le téléphone du joueur : il reçoit tout de suite l'heure de fin
+    if (partie.delegue && window.diffuserJeu) diffuserJeu()
 }
 
 function boucleChrono(maintenant) {
@@ -317,6 +330,13 @@ function boucleChrono(maintenant) {
     }
 
     if (reste <= 0) {
+        if (partie.delegue) {
+            // On laisse au téléphone le temps d'envoyer ses derniers mots trouvés
+            arreterChrono()
+            son("temps-ecoule")
+            partie.delegue.attente = setTimeout(function () { terminerDelegue("temps") }, 2800)
+            return
+        }
         finDuTour("temps")
         return
     }
@@ -394,6 +414,32 @@ function etincelles(bouton) {
         carte.appendChild(p)
         p.addEventListener("animationend", function () { p.remove() })
     }
+}
+
+// Tour joué sur le téléphone du joueur : les mots trouvés arrivent au fil de l'eau
+function recevoirTourTel(de, d) {
+    const del = partie.delegue
+    if (!del || !d || d.etape !== del.etape || !memeNom(de, del.joueur) || !ecranActif("ecran-tour")) return
+    const n = Math.min(+d.n || 0, del.mots.length)
+    let nouveaux = 0
+    while (partie.trouves.length < n && partie.chapeau.length) { partie.trouves.push(partie.chapeau.shift()); nouveaux++ }
+    if (nouveaux) {
+        if (typeof Sons !== "undefined" && Sons.combo && !Sons.estMuet()) Sons.combo(partie.trouves.length)
+        else son("trouve")
+        majCompteur(true)
+        if (window.diffuserJeu) diffuserJeu()
+    }
+    if (d.fin) {
+        if (chrono.enCours) { if (d.fin === "erreur") son("erreur"); finDuTour(d.fin) }
+        else if (del.attente) terminerDelegue(d.fin === "erreur" ? "erreur" : "temps")
+    } else if (!partie.chapeau.length && chrono.enCours) finDuTour("tous")
+}
+function terminerDelegue(raison) {
+    const del = partie.delegue
+    if (!del || !ecranActif("ecran-tour")) return
+    clearTimeout(del.attente); del.attente = null
+    chrono.enCours = true   // finDuTour attend un chrono en cours
+    finDuTour(raison)
 }
 
 function finDuTour(raison) {
@@ -678,13 +724,24 @@ JEUX_SOIREE.blacksup = {
             joueur: joueurDe(partie.equipe) || null,
             prochain: joueurDe((partie.equipe + 1) % partie.equipes.length) || null,
             trouvesTour: phase === "tour" ? partie.trouves.length : 0,
+            etape: partie.tourNo || 0,
+            delegue: phase === "tour" && partie.delegue ? partie.delegue.joueur : null,
             restants: partie.chapeau.length,
             finServeur: phase === "tour" && chrono.enCours ? chrono.finServeur : null,
             scores: partie.equipes.map(function (nom, e) { return { equipe: nom, signe: SYMBOLES[e].signe, couleur: SYMBOLES[e].couleur, points: totaux[e], noms: partie.joueurs[e] || [] } })
                 .sort(function (a, b) { return b.points - a.points }),
             fin: fin ? $("score-titre").textContent : null,
             equipes: partie.equipes.map(function (nom, e) { return { nom: nom, noms: partie.joueurs[e] || [], signe: SYMBOLES[e].signe, couleur: SYMBOLES[e].couleur } })
-        } }
+        }, prives: (function () {
+            const p = {}
+            const del = partie.delegue
+            if (phase === "tour" && del) p[del.joueur] = { mots: del.mots, etape: del.etape, manche: partie.manche, fin: chrono.enCours ? chrono.finServeur : 0 }
+            return p
+        })() }
+    },
+    surMessage: function (type, de, d) {
+        if (type === "bu") { recevoirTourTel(de, d); return }
+        if (type === "action" && d && d.action === "go" && d.etape === partie.tourNo && ecranActif("ecran-intro") && memeNom(de, joueurDe(partie.equipe))) cliquerPour("btn-go")
     },
     remplir: function (equipes) {
         // On garde les noms d'équipe déjà tapés
