@@ -4,7 +4,7 @@
 // pour que tous les téléphones récupèrent la nouvelle version.
 // =========================================================
 
-const VERSION = "blacksup-v42"
+const VERSION = "blacksup-v43"
 
 const FICHIERS = [
     "./",
@@ -50,13 +50,19 @@ const FICHIERS = [
     "./icones/favicon-32.png"
 ]
 
-// Installation : on met tout le site de côté
+// Le site est protégé par mot de passe : on ne met de côté que ce que le serveur accepte de donner
+// (sans le mot de passe, rien n'est gardé et l'ancienne version disparaît).
+function precacher() {
+    return caches.open(VERSION).then(function (cache) {
+        return Promise.all(FICHIERS.map(function (f) {
+            return fetch(f, { cache: "reload", credentials: "same-origin" })
+                .then(function (rep) { if (rep.ok) return cache.put(f, rep) })
+                .catch(function () {})
+        }))
+    })
+}
 self.addEventListener("install", function (e) {
-    e.waitUntil(
-        caches.open(VERSION)
-            .then(function (cache) { return cache.addAll(FICHIERS) })
-            .then(function () { return self.skipWaiting() })
-    )
+    e.waitUntil(precacher().then(function () { return self.skipWaiting() }))
 })
 
 // Activation : on supprime les anciennes versions
@@ -97,6 +103,10 @@ self.addEventListener("fetch", function (e) {
     e.respondWith(
         caches.match(req, { ignoreSearch: true }).then(function (enCache) {
             const reseau = fetch(req).then(function (rep) {
+                // Accès refusé (mot de passe) : on oublie tout ce qui était gardé
+                if (rep.status === 401) { caches.keys().then(function (cles) { cles.forEach(function (c) { caches.delete(c) }) }); return rep }
+                // Première page chargée avec le mot de passe : on garde tout le site pour jouer hors connexion
+                if (rep.ok && req.mode === "navigate") caches.open(VERSION).then(function (c) { return c.match("./scripts/jeu.js") }).then(function (deja) { if (!deja) precacher() })
                 if (rep.ok) {
                     const copie = rep.clone()
                     caches.open(VERSION).then(function (cache) { cache.put(req, copie) })
@@ -106,6 +116,8 @@ self.addEventListener("fetch", function (e) {
             if (!enCache) {
                 return reseau.catch(function () { return caches.match("./index.html") })
             }
+            // Une page : on attend le réseau (pour que le mot de passe soit toujours demandé si besoin)
+            if (req.mode === "navigate") return reseau.catch(function () { return enCache })
             const delai = new Promise(function (ok) { setTimeout(function () { ok(enCache) }, 3000) })
             return Promise.race([reseau.catch(function () { return enCache }), delai])
         })

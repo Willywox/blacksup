@@ -11,6 +11,10 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate');
 header('X-Content-Type-Options: nosniff');
 
+// Le site est privé : sans le mot de passe, pas de partie en ligne non plus
+require __DIR__ . '/porte.php';
+if (!porteAutorise()) { http_response_code(401); echo json_encode(['erreur' => 'Accès protégé']); exit; }
+
 const DUREE_VIE = 20 * 3600;          // une salle vit 20 h
 const TAILLE_MAX_ETAT = 400000;       // garde-fous
 const TAILLE_MAX_PHOTO = 40000;
