@@ -15,6 +15,8 @@
     const CLE_HOTE = "blacksup-salle-hote"
     const CLE_JOUEUR = "blacksup-salle-joueur"
     const RYTHME = 1500
+    const RYTHME_RAPIDE = 500   // pendant un tour où chaque toucher compte (Les 9)
+    let rapide = false
     const RYTHME_JOUEUR = 1000
 
     // ---------- Outils réseau ----------
@@ -52,11 +54,11 @@
     // Quel jeu correspond à un écran ?
     const PREFIXES = [
         ["ecran-inf-", "infiltre"], ["ecran-dx-", "dieux"], ["ecran-my-", "mytho"], ["ecran-su-", "songs-up"],
-        ["ecran-pm-", "passe-mot"], ["ecran-cm-", "crea-mime"], ["ecran-qdn-", "qui-de-nous"]
+        ["ecran-pm-", "passe-mot"], ["ecran-cm-", "crea-mime"], ["ecran-qdn-", "qui-de-nous"], ["ecran-nf-", "neuf"]
     ]
     const ECRANS_BU = ["ecran-parametres", "ecran-intro", "ecran-tour", "ecran-verif", "ecran-score", "ecran-regles"]
     const NOMS_JEUX = { "blacksup": "Black's Up", "passe-mot": "Passe-Mot", "infiltre": "L'Infiltré", "crea-mime": "Créa'Mime",
-        "dieux": "Les Dieux", "songs-up": "Songs Up", "mytho": "Le Mytho", "qui-de-nous": "Qui de nous ?" }
+        "dieux": "Les Dieux", "songs-up": "Songs Up", "mytho": "Le Mytho", "qui-de-nous": "Qui de nous ?", "neuf": "Les 9" }
     function jeuDe(ecran) {
         if (ECRANS_BU.indexOf(ecran) !== -1) return "blacksup"
         for (let i = 0; i < PREFIXES.length; i++) if (ecran.indexOf(PREFIXES[i][0]) === 0) return PREFIXES[i][1]
@@ -190,6 +192,7 @@
     let enErreur = false
 
     const Salle = {
+        rapide: function (v) { rapide = !!v },
         actif: function () { return !!hote },
         code: function () { return hote ? hote.code : null },
         estConnecte: function (nom) {
@@ -303,7 +306,7 @@
             if (e.statut === 404 && hote === h) { fermerSalle(); return }
             enErreur = true
         }).then(function () {
-            if (hote === h) minuteurBoucle = setTimeout(boucleHote, RYTHME)
+            if (hote === h) minuteurBoucle = setTimeout(boucleHote, rapide ? RYTHME_RAPIDE : RYTHME)
         })
     }
 
@@ -780,7 +783,8 @@
         const voteMytho = jeu.id === "mytho" && jeu.phase === "vote" && !estMoi(jeu.conteur) && !(jeu.votants || []).some(estMoi) && votesMytho[jeu.position + "-" + jeu.conteur] === undefined
         const voteQdn = jeu.id === "qui-de-nous" && jeu.phase !== "resultats" && (jeu.candidats || []).length && !(jeu.votants || []).some(estMoi) && !votesQdn["q" + jeu.numero]
         const tourBU = jeu.id === "blacksup" && jeu.phase === "tour" && vue.prive && vue.prive.mots
-        const avecChamps = pub.vue === "vote" || (pub.vue === "jeu" && (tourBU || peutVoter || voteMytho || voteQdn || (jeu.id === "crea-mime" && jeu.phase === "ecriture" && (jeu.parallele ? (jeu.ecritures || []).some(function (x) { return !x.pret && x.auteurs.some(estMoi) }) : (jeu.auteurs || []).some(estMoi))) || (jeu.id === "infiltre" && jeu.phase === "white" && vue.prive && vue.prive.deviner)))
+        const tourNeuf = jeu.id === "neuf" && jeu.phase === "jeu" && !!document.getElementById("nf-tel-grille")
+        const avecChamps = pub.vue === "vote" || (pub.vue === "jeu" && (tourBU || tourNeuf || peutVoter || voteMytho || voteQdn || (jeu.id === "crea-mime" && jeu.phase === "ecriture" && (jeu.parallele ? (jeu.ecritures || []).some(function (x) { return !x.pret && x.auteurs.some(estMoi) }) : (jeu.auteurs || []).some(estMoi))) || (jeu.id === "infiltre" && jeu.phase === "white" && vue.prive && vue.prive.deviner)))
         if (avecChamps && cle === derniereCle) { majChampsPartages(); return }
         derniereCle = cle
         chronos = []
@@ -1385,6 +1389,8 @@
     }
     // Les phrases écrites par les coéquipiers arrivent ; on ne touche pas au champ en cours d'écriture
     function majChampsPartages() {
+        const jn = vue.public && vue.public.jeu
+        if (jn && jn.id === "neuf" && jn.phase === "jeu") majNeuf(jn)
         setTimeout(function () { document.querySelectorAll("#sl-contenu .sl-phrases").forEach(function (z) { z.dispatchEvent(new Event("input")) }) }, 0)
         const pv = document.getElementById("sl-vote-progres")
         const jv = vue.public && vue.public.jeu && vue.public.jeu.vote
@@ -1457,6 +1463,110 @@
         }, 200)
         maj(false)
         f.appendChild(box)
+    }
+
+    // ---------- Les 9 ----------
+    const touchesNeuf = {}   // cases touchées par moi, en attente de la réponse de l'hôte
+    function monEquipeJoue(j) { return !!(j.equipeActive && (j.equipeActive.noms || []).some(estMoi)) }
+    function actionNeuf(j, action) {
+        return envoyer("action", { action: action, etape: j.etape })
+    }
+    RENDUS["neuf"] = function (f, j) {
+        const ea = j.equipeActive
+        if (j.phase === "tour" && ea) {
+            f.appendChild(carteInfo("Question " + j.numero, "Au tour de " + ea.nom, (ea.noms || []).join(" · ")))
+            if (monEquipeJoue(j)) boutonsAction(f, j, [{ texte: "C'est parti !", action: "go" }], "Votre équipe est prête ?")
+            else f.appendChild(el("p", "sl-detail", "Vous regarderez leur grille en direct."))
+        }
+        if (j.phase === "jeu" && j.question) {
+            const box = el("div", "nf-tel")
+            const haut = el("div", "sl-bu-haut")
+            const ch = chrono(j.finServeur || 0); ch.classList.add("sl-bu-chrono"); ch.id = "nf-tel-chrono"
+            haut.appendChild(el("p", "sl-etiquette", (ea ? ea.signe + " " + ea.nom : "")))
+            haut.appendChild(ch)
+            box.appendChild(haut)
+            box.appendChild(el("p", "nf-theme", j.question.t))
+            box.appendChild(el("p", "nf-q", j.question.q))
+            const info = el("p", "nf-info", ""); info.id = "nf-tel-info"; box.appendChild(info)
+            const g = el("div", "nf-grille"); g.id = "nf-tel-grille"
+            const joue = monEquipeJoue(j)
+            ;(j.cases || []).forEach(function (c, i) {
+                const b = el("button", "nf-case", ""); b.type = "button"
+                b.appendChild(el("span", "", c.texte))
+                if (joue) b.addEventListener("click", function () {
+                    const cle = j.etape + "-" + i
+                    if (touchesNeuf[cle] || b.disabled) return
+                    touchesNeuf[cle] = true
+                    b.classList.add("attente")
+                    son("clic")
+                    actionNeuf(j, "case:" + i).catch(function () { delete touchesNeuf[cle]; b.classList.remove("attente") })
+                })
+                g.appendChild(b)
+            })
+            box.appendChild(g)
+            if (joue) {
+                const zj = el("div", "nf-jokers"); zj.id = "nf-tel-jokers"
+                ;(j.jokers || []).forEach(function (k) {
+                    const b = el("button", "nf-joker", ""); b.type = "button"; b.dataset.joker = k.id
+                    b.appendChild(el("b", "", k.nom)); b.appendChild(el("small", "", k.aide))
+                    b.addEventListener("click", function () { b.disabled = true; son("clic"); actionNeuf(j, "joker:" + k.id).catch(function () { b.disabled = false }) })
+                    zj.appendChild(b)
+                })
+                box.appendChild(zj)
+                const st = el("button", "btn btn-contour btn-grand", "On s'arrête"); st.type = "button"; st.id = "nf-tel-stop"
+                st.addEventListener("click", function () {
+                    if (!st.classList.contains("confirmer")) { st.classList.add("confirmer"); st.textContent = "Sûr ? Toucher encore"; setTimeout(function () { st.classList.remove("confirmer"); majNeuf(vue.public.jeu) }, 3000); return }
+                    st.disabled = true; st.textContent = "Envoyé…"
+                    actionNeuf(j, "stop").catch(function () { st.disabled = false })
+                })
+                box.appendChild(st)
+            } else box.appendChild(el("p", "sl-detail", (ea ? ea.nom : "L'équipe") + " joue. Pas un mot, pas un geste !"))
+            f.appendChild(box)
+            setTimeout(function () { majNeuf(vue.public && vue.public.jeu && vue.public.jeu.id === "neuf" ? vue.public.jeu : j) }, 0)
+        }
+        if (j.phase === "resultat" && j.resultat) {
+            const c = carteInfo(ea ? ea.nom : "", j.resultat.titre, j.resultat.gain)
+            if (j.resultat.detail) c.appendChild(el("p", "sl-detail", j.resultat.detail))
+            f.appendChild(c)
+            if (j.question) f.appendChild(el("p", "nf-q petit", j.question.q))
+            const g = el("div", "nf-grille")
+            ;(j.cases || []).forEach(function (c) {
+                const etat = c.etat
+                g.appendChild(el("div", "nf-case revele " + (c.bon ? (etat === "bon" ? "bon" : "bon-manque") : (etat === "piege" ? "piege" : (etat === "bouclier" ? "bouclier" : "piege-evite"))), c.texte))
+            })
+            f.appendChild(g)
+        }
+        if (j.phase === "fin" && j.fin) f.appendChild(carteInfo("Fin de partie", j.fin.titre, j.fin.detail))
+        if (j.scores && j.scores.length) f.appendChild(scores(j.scores, j.phase === "fin" ? "Score final" : "Les scores"))
+    }
+    function majNeuf(j) {
+        const g = document.getElementById("nf-tel-grille")
+        if (!g || !j.cases) return
+        const joue = monEquipeJoue(j)
+        const trouves = j.cases.filter(function (c) { return c.etat === "bon" }).length
+        const info = document.getElementById("nf-tel-info")
+        if (info) info.textContent = trouves + " / " + j.question.nbBons + " bonnes réponses · cagnotte " + j.pot + (j.pot > 1 ? " pts" : " pt") + (j.bouclier ? " · bouclier activé" : "")
+        Array.from(g.children).forEach(function (b, i) {
+            const etat = j.cases[i] && j.cases[i].etat
+            const attente = !etat && touchesNeuf[j.etape + "-" + i]
+            b.className = "nf-case" + (etat ? " " + etat : "") + (attente ? " attente" : "") + (joue ? "" : " lecture")
+            b.disabled = !joue || !!etat || j.fini
+        })
+        const ch = document.getElementById("nf-tel-chrono")
+        if (ch && j.finServeur && ch.dataset.fin !== String(j.finServeur)) ch.dataset.fin = j.finServeur
+        const zj = document.getElementById("nf-tel-jokers")
+        if (zj) Array.from(zj.children).forEach(function (b) {
+            const k = (j.jokers || []).filter(function (x) { return x.id === b.dataset.joker })[0]
+            const actif = b.dataset.joker === "bouclier" && j.bouclier
+            b.className = "nf-joker" + (k && k.dispo ? "" : " utilise") + (actif ? " arme" : "")
+            b.disabled = !k || !k.dispo || j.fini
+            b.querySelector("small").textContent = actif ? "Activé" : (k && k.dispo ? k.aide : "Utilisé")
+        })
+        const st = document.getElementById("nf-tel-stop")
+        if (st && !st.classList.contains("confirmer") && st.textContent !== "Envoyé…") {
+            st.disabled = !j.pot || j.fini
+            st.textContent = j.pot ? "On s'arrête et on garde " + j.pot + (j.pot > 1 ? " pts" : " pt") : "On s'arrête"
+        }
     }
 
     RENDUS["blacksup"] = function (f, j, p) {

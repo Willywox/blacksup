@@ -1119,6 +1119,8 @@ const ROUTES = {
     "#qui-de-nous-regles": "ecran-qdn-regles",
     "#mytho": "ecran-my-config",
     "#mytho-regles": "ecran-my-regles",
+    "#neuf": "ecran-nf-config",
+    "#neuf-regles": "ecran-nf-regles",
     "#soiree": "ecran-soiree",
     "#soiree-joueurs": "ecran-soiree-joueurs",
     "#soiree-bilan": "ecran-soiree-bilan",
@@ -1144,6 +1146,7 @@ function suivreAdresse() {
     if (window.abandonnerDieux) window.abandonnerDieux()
     if (window.abandonnerSongsUp) window.abandonnerSongsUp()
     if (window.abandonnerMytho) window.abandonnerMytho()
+    if (window.abandonnerNeuf) window.abandonnerNeuf()
     musique(true)
     afficher(id)
 }
@@ -1173,6 +1176,7 @@ const ECRANS_DE_PARTIE = [
     "ecran-cm-ecriture", "ecran-cm-statut", "ecran-cm-passage", "ecran-cm-tour", "ecran-cm-mime", "ecran-cm-resultat",
     "ecran-dx-distribution", "ecran-dx-nuit", "ecran-dx-jour", "ecran-dx-vote", "ecran-dx-revelation", "ecran-dx-vus", "ecran-inf-vus",
     "ecran-su-revelation", "ecran-su-tour", "ecran-su-qui", "ecran-su-resultat",
+    "ecran-nf-tour", "ecran-nf-jeu", "ecran-nf-resultat",
     "ecran-my-secret", "ecran-my-recit", "ecran-my-vote", "ecran-my-resultat"
 ]
 const PAUSES = []
@@ -1286,6 +1290,7 @@ $("btn-quitter").addEventListener("click", function () {
     if (window.abandonnerDieux) window.abandonnerDieux()
     if (window.abandonnerSongsUp) window.abandonnerSongsUp()
     if (window.abandonnerMytho) window.abandonnerMytho()
+    if (window.abandonnerNeuf) window.abandonnerNeuf()
     // Retour à l'accueil (la musique revient), ou à la soirée en cours
     location.hash = (window.Soiree && window.Soiree.enCours()) ? "#soiree" : ""
 })

@@ -2731,3 +2731,53 @@ body:has(.chat-bouton:not([hidden])) .ecran.centre > .surtitre:first-child + .ti
 .pm-changer:empty { display: none; }
 .pm-changer .info-bas { width: 100%; margin: 0; }
 #pm-actions[hidden] { display: none; }
+
+/* =========================================================
+   LES 9
+   ========================================================= */
+.nf-equipes { display: grid; gap: 12px; }
+.nf-question { text-align: center; display: flex; flex-direction: column; gap: 6px; }
+.nf-theme { margin: 0; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--or); }
+.nf-q { margin: 0; font-family: var(--serif); font-size: clamp(22px, 6.4vw, 28px); line-height: 1.2; color: var(--texte); text-align: center; }
+.nf-q.petit { font-size: 17px; color: var(--texte-2); }
+.nf-info { margin: 0; font-size: 14px; color: var(--texte-2); text-align: center; }
+.nf-chrono { font-family: var(--serif); font-size: 30px; color: var(--or); letter-spacing: 0; text-transform: none; }
+.nf-chrono.urgent { color: var(--corail); }
+.nf-grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+.nf-case {
+    position: relative; min-height: 78px; padding: 8px 6px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--texte);
+    background: var(--surface-2); border: 1px solid var(--ligne-2); cursor: pointer;
+    overflow-wrap: break-word; -webkit-tap-highlight-color: transparent;
+    transition: background .25s, border-color .25s, color .25s, opacity .25s, transform .12s;
+    animation: nf-arrivee .35s var(--douce) both;
+}
+.nf-case:not(:disabled):active { transform: scale(.96); }
+.nf-case:disabled { cursor: default; }
+.nf-case.lecture:not(.bon):not(.piege):not(.grise):not(.bouclier) { opacity: .92; }
+.nf-case.attente { border-color: var(--or); box-shadow: 0 0 0 2px rgba(var(--or-rvb), .25) inset; }
+.nf-case.bon { background: rgba(var(--or-rvb), .22); border-color: var(--or); color: var(--eclat); }
+.nf-case.bon::after { content: "✓"; position: absolute; top: 4px; right: 7px; font-size: 12px; color: var(--or); }
+.nf-case.piege { background: rgba(var(--corail-rvb), .25); border-color: var(--corail); color: var(--eclat); }
+.nf-case.piege::after, .nf-case.bouclier::after { content: "✕"; position: absolute; top: 4px; right: 7px; font-size: 12px; color: var(--corail); }
+.nf-case.bouclier { background: rgba(var(--corail-rvb), .1); border-color: var(--corail-ligne); color: var(--texte-2); text-decoration: line-through; }
+.nf-case.grise { opacity: .35; text-decoration: line-through; border-style: dashed; }
+.nf-case.revele { cursor: default; animation: none; }
+.nf-case.bon-manque { border-color: var(--or); border-style: dashed; color: var(--or-clair); }
+.nf-case.piege-evite { opacity: .45; }
+@keyframes nf-arrivee { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
+.nf-jokers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+.nf-joker { display: flex; flex-direction: column; gap: 2px; align-items: center; padding: 9px 6px; border-radius: 12px; font-family: inherit; color: var(--texte); background: none; border: 1px solid rgba(var(--or-rvb), .45); cursor: pointer; }
+.nf-joker b { font-size: 14px; color: var(--or); }
+.nf-joker small { font-size: 11px; color: var(--discret); line-height: 1.2; }
+.nf-joker.utilise { opacity: .35; }
+.nf-joker.arme { background: rgba(var(--or-rvb), .18); border-color: var(--or); }
+.nf-joker:disabled { cursor: default; }
+.nf-tel { display: flex; flex-direction: column; gap: 12px; }
+#nf-stop.confirmer, #nf-tel-stop.confirmer { border-color: var(--or); color: var(--or); }
+@media (prefers-reduced-motion: reduce) { .nf-case { animation: none; } }
+/* Les 9 : l'en-tête laisse la place au bouton pause (à gauche), au son et au chat (à droite) */
+#ecran-nf-jeu .entete-tour { padding-left: 58px; padding-right: 58px; min-height: 44px; }
+body:has(.chat-bouton:not([hidden])) #ecran-nf-jeu .entete-tour { padding-right: 112px; }
+body:has(#ecran-nf-jeu.actif) .chat-bouton { top: max(40px, env(safe-area-inset-top)); right: calc(max(26px, calc((100vw - 460px) / 2 + 26px)) + 54px); }
