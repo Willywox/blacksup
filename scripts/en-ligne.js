@@ -1466,107 +1466,137 @@
     }
 
     // ---------- Les 9 ----------
-    const touchesNeuf = {}   // cases touchées par moi, en attente de la réponse de l'hôte
-    function monEquipeJoue(j) { return !!(j.equipeActive && (j.equipeActive.noms || []).some(estMoi)) }
-    function actionNeuf(j, action) {
-        return envoyer("action", { action: action, etape: j.etape })
+    const voulusNeuf = {}   // validations de l'arbitre en attente de confirmation de l'hôte
+    function roleNeuf(j) {
+        if (j.equipeActive && (j.equipeActive.noms || []).some(estMoi)) return "joue"
+        if (j.equipeArbitre && (j.equipeArbitre.noms || []).some(estMoi)) return "arbitre"
+        return "regarde"
     }
-    RENDUS["neuf"] = function (f, j) {
-        const ea = j.equipeActive
-        if (j.phase === "tour" && ea) {
-            f.appendChild(carteInfo("Question " + j.numero, "Au tour de " + ea.nom, (ea.noms || []).join(" · ")))
-            if (monEquipeJoue(j)) boutonsAction(f, j, [{ texte: "C'est parti !", action: "go" }], "Votre équipe est prête ?")
-            else f.appendChild(el("p", "sl-detail", "Vous regarderez leur grille en direct."))
+    function ligneNeuf(texte, pts, classe) {
+        const d = el("div", "nf-ligne " + (classe || ""))
+        d.appendChild(el("span", "nf-ligne-texte", texte))
+        d.appendChild(el("span", "nf-ligne-points", pts))
+        return d
+    }
+    RENDUS["neuf"] = function (f, j, p) {
+        const ea = j.equipeActive, ar = j.equipeArbitre
+        const role = roleNeuf(j)
+        if ((j.phase === "tour" || j.phase === "jeu") && j.question) {
+            const c = el("div", "nf-carte-question")
+            c.appendChild(el("p", "sl-etiquette", "Round " + j.round + " · " + (ea ? ea.signe + " " + ea.nom : "") + " répond"))
+            c.appendChild(el("p", "nf-theme", j.question.t))
+            c.appendChild(el("p", "nf-q", j.question.q))
+            c.appendChild(el("p", "sl-detail", "Arbitre : " + (ar ? ar.signe + " " + ar.nom : "")))
+            if (j.joker) { const k = (j.jokers || []).filter(function (x) { return x.id === j.joker })[0]; if (k) c.appendChild(el("p", "nf-joker-actif", "Joker : " + k.nom)) }
+            f.appendChild(c)
+        }
+        if (j.phase === "tour") {
+            if (role === "joue") {
+                if (!j.passe) {
+                    const zj = el("div", "nf-jokers")
+                    ;(j.jokers || []).forEach(function (k) {
+                        const choisi = j.joker === k.id
+                        const b = el("button", "nf-joker" + (k.dispo ? "" : " utilise") + (choisi ? " arme" : ""), "")
+                        b.type = "button"; b.disabled = !k.dispo
+                        b.appendChild(el("b", "", k.nom)); b.appendChild(el("small", "", choisi ? "Choisi" : (k.dispo ? k.aide : "Déjà utilisé")))
+                        b.addEventListener("click", function () { b.disabled = true; son("clic"); envoyer("action", { action: "joker:" + k.id, etape: j.etape }).catch(function () { b.disabled = false }) })
+                        zj.appendChild(b)
+                    })
+                    f.appendChild(el("p", "sl-etiquette", "Un joker pour cette question ? (un seul, facultatif)"))
+                    f.appendChild(zj)
+                } else f.appendChild(el("p", "sl-detail", "Question changée : plus de joker pour celle-ci."))
+                boutonsAction(f, j, [{ texte: "C'est parti !", action: "go" }], "Prêts à répondre ?")
+            } else if (role === "arbitre" && p && p.reponses) {
+                f.appendChild(el("p", "sl-etiquette", "Vous arbitrez · ne montrez pas l'écran !"))
+                const l = el("div", "nf-liste")
+                p.reponses.forEach(function (r) { l.appendChild(ligneNeuf(r.texte, "+" + r.points, "")) })
+                ;(p.bombes || []).forEach(function (t) { l.appendChild(ligneNeuf("💣 " + t, "−5", "bombe")) })
+                f.appendChild(l)
+                f.appendChild(el("p", "sl-detail", "Quand ils lancent : lisez la question à voix haute, puis touchez chaque réponse dite."))
+            } else f.appendChild(el("p", "sl-detail", (ea ? ea.nom : "L'équipe") + " choisit son joker…"))
         }
         if (j.phase === "jeu" && j.question) {
             const box = el("div", "nf-tel")
             const haut = el("div", "sl-bu-haut")
+            const info = el("p", "nf-info", ""); info.id = "nf-tel-info"
             const ch = chrono(j.finServeur || 0); ch.classList.add("sl-bu-chrono"); ch.id = "nf-tel-chrono"
-            haut.appendChild(el("p", "sl-etiquette", (ea ? ea.signe + " " + ea.nom : "")))
-            haut.appendChild(ch)
+            haut.appendChild(info); haut.appendChild(ch)
             box.appendChild(haut)
-            box.appendChild(el("p", "nf-theme", j.question.t))
-            box.appendChild(el("p", "nf-q", j.question.q))
-            const info = el("p", "nf-info", ""); info.id = "nf-tel-info"; box.appendChild(info)
-            const g = el("div", "nf-grille"); g.id = "nf-tel-grille"
-            const joue = monEquipeJoue(j)
-            ;(j.cases || []).forEach(function (c, i) {
-                const b = el("button", "nf-case", ""); b.type = "button"
-                b.appendChild(el("span", "", c.texte))
-                if (joue) b.addEventListener("click", function () {
-                    const cle = j.etape + "-" + i
-                    if (touchesNeuf[cle] || b.disabled) return
-                    touchesNeuf[cle] = true
-                    b.classList.add("attente")
-                    son("clic")
-                    actionNeuf(j, "case:" + i).catch(function () { delete touchesNeuf[cle]; b.classList.remove("attente") })
-                })
-                g.appendChild(b)
-            })
-            box.appendChild(g)
-            if (joue) {
-                const zj = el("div", "nf-jokers"); zj.id = "nf-tel-jokers"
-                ;(j.jokers || []).forEach(function (k) {
-                    const b = el("button", "nf-joker", ""); b.type = "button"; b.dataset.joker = k.id
-                    b.appendChild(el("b", "", k.nom)); b.appendChild(el("small", "", k.aide))
-                    b.addEventListener("click", function () { b.disabled = true; son("clic"); actionNeuf(j, "joker:" + k.id).catch(function () { b.disabled = false }) })
-                    zj.appendChild(b)
-                })
-                box.appendChild(zj)
-                const st = el("button", "btn btn-contour btn-grand", "On s'arrête"); st.type = "button"; st.id = "nf-tel-stop"
+            const l = el("div", "nf-liste"); l.id = "nf-tel-grille"
+            if (role === "arbitre" && p && p.reponses) {
+                const ajouter = function (texte, pts, cle, estBombe) {
+                    const b = el("button", "nf-ligne" + (estBombe ? " bombe" : ""), ""); b.type = "button"; b.dataset.cle = cle
+                    b.appendChild(el("span", "nf-ligne-texte", (estBombe ? "💣 " : "") + texte))
+                    b.appendChild(el("span", "nf-ligne-points", pts))
+                    b.addEventListener("click", function () {
+                        const k = j.etape + "|" + cle
+                        const veut = !b.classList.contains("ok")
+                        voulusNeuf[k] = veut
+                        b.classList.toggle("ok", veut)
+                        if (veut) { if (estBombe) son("erreur"); else son("trouve") } else son("clic")
+                        envoyer("action", { action: cle + ":" + (veut ? 1 : 0), etape: j.etape }).catch(function () { delete voulusNeuf[k] })
+                    })
+                    l.appendChild(b)
+                }
+                p.reponses.forEach(function (r, i) { ajouter(r.texte, "+" + r.points, "valider:" + i, false) })
+                ;(p.bombes || []).forEach(function (t, i) { ajouter(t, "−5", "bombe:" + i, true) })
+                box.appendChild(el("p", "sl-etiquette", "Vous arbitrez : touchez chaque réponse dite"))
+                box.appendChild(l)
+                const st = el("button", "btn btn-contour", "Terminer le tour"); st.type = "button"; st.id = "nf-tel-stop"
                 st.addEventListener("click", function () {
-                    if (!st.classList.contains("confirmer")) { st.classList.add("confirmer"); st.textContent = "Sûr ? Toucher encore"; setTimeout(function () { st.classList.remove("confirmer"); majNeuf(vue.public.jeu) }, 3000); return }
+                    if (!st.classList.contains("confirmer")) { st.classList.add("confirmer"); st.textContent = "Sûr ? Toucher encore"; setTimeout(function () { if (!st.disabled) { st.classList.remove("confirmer"); st.textContent = "Terminer le tour" } }, 3000); return }
                     st.disabled = true; st.textContent = "Envoyé…"
-                    actionNeuf(j, "stop").catch(function () { st.disabled = false })
+                    envoyer("action", { action: "stop", etape: j.etape }).catch(function () { st.disabled = false })
                 })
                 box.appendChild(st)
-            } else box.appendChild(el("p", "sl-detail", (ea ? ea.nom : "L'équipe") + " joue. Pas un mot, pas un geste !"))
+            } else {
+                box.appendChild(el("p", "sl-etiquette", role === "joue" ? "À vous : répondez à voix haute !" : "Les réponses validées"))
+                box.appendChild(l)
+            }
             f.appendChild(box)
             setTimeout(function () { majNeuf(vue.public && vue.public.jeu && vue.public.jeu.id === "neuf" ? vue.public.jeu : j) }, 0)
         }
         if (j.phase === "resultat" && j.resultat) {
-            const c = carteInfo(ea ? ea.nom : "", j.resultat.titre, j.resultat.gain)
+            const c = carteInfo(ea ? ea.nom : "", j.resultat.titre, (j.resultat.total > 0 ? "+" : (j.resultat.total < 0 ? "−" : "")) + Math.abs(j.resultat.total) + (Math.abs(j.resultat.total) > 1 ? " points" : " point"))
             if (j.resultat.detail) c.appendChild(el("p", "sl-detail", j.resultat.detail))
             f.appendChild(c)
             if (j.question) f.appendChild(el("p", "nf-q petit", j.question.q))
-            const g = el("div", "nf-grille")
-            ;(j.cases || []).forEach(function (c) {
-                const etat = c.etat
-                g.appendChild(el("div", "nf-case revele " + (c.bon ? (etat === "bon" ? "bon" : "bon-manque") : (etat === "piege" ? "piege" : (etat === "bouclier" ? "bouclier" : "piege-evite"))), c.texte))
-            })
-            f.appendChild(g)
+            const l = el("div", "nf-liste")
+            ;(j.resultat.reponses || []).forEach(function (r) { l.appendChild(ligneNeuf(r.texte, "+" + r.points, r.ok ? "ok" : "manque")) })
+            ;(j.resultat.bombes || []).forEach(function (b) { l.appendChild(ligneNeuf("💣 " + b.texte, "−5", "bombe " + (b.ok ? "ok" : "manque"))) })
+            f.appendChild(l)
         }
         if (j.phase === "fin" && j.fin) f.appendChild(carteInfo("Fin de partie", j.fin.titre, j.fin.detail))
         if (j.scores && j.scores.length) f.appendChild(scores(j.scores, j.phase === "fin" ? "Score final" : "Les scores"))
     }
     function majNeuf(j) {
-        const g = document.getElementById("nf-tel-grille")
-        if (!g || !j.cases) return
-        const joue = monEquipeJoue(j)
-        const trouves = j.cases.filter(function (c) { return c.etat === "bon" }).length
+        const l = document.getElementById("nf-tel-grille")
+        if (!l || j.phase !== "jeu") return
         const info = document.getElementById("nf-tel-info")
-        if (info) info.textContent = trouves + " / " + j.question.nbBons + " bonnes réponses · cagnotte " + j.pot + (j.pot > 1 ? " pts" : " pt") + (j.bouclier ? " · bouclier activé" : "")
-        Array.from(g.children).forEach(function (b, i) {
-            const etat = j.cases[i] && j.cases[i].etat
-            const attente = !etat && touchesNeuf[j.etape + "-" + i]
-            b.className = "nf-case" + (etat ? " " + etat : "") + (attente ? " attente" : "") + (joue ? "" : " lecture")
-            b.disabled = !joue || !!etat || j.fini
-        })
+        if (info) info.textContent = j.nb + " / " + (j.question ? j.question.nb : 9) + " trouvées" + (j.nbBombes ? " · " + j.nbBombes + " 💣" : "") + " · " + (j.total > 0 ? "+" : (j.total < 0 ? "−" : "")) + Math.abs(j.total) + " pts"
         const ch = document.getElementById("nf-tel-chrono")
         if (ch && j.finServeur && ch.dataset.fin !== String(j.finServeur)) ch.dataset.fin = j.finServeur
-        const zj = document.getElementById("nf-tel-jokers")
-        if (zj) Array.from(zj.children).forEach(function (b) {
-            const k = (j.jokers || []).filter(function (x) { return x.id === b.dataset.joker })[0]
-            const actif = b.dataset.joker === "bouclier" && j.bouclier
-            b.className = "nf-joker" + (k && k.dispo ? "" : " utilise") + (actif ? " arme" : "")
-            b.disabled = !k || !k.dispo || j.fini
-            b.querySelector("small").textContent = actif ? "Activé" : (k && k.dispo ? k.aide : "Utilisé")
-        })
-        const st = document.getElementById("nf-tel-stop")
-        if (st && !st.classList.contains("confirmer") && st.textContent !== "Envoyé…") {
-            st.disabled = !j.pot || j.fini
-            st.textContent = j.pot ? "On s'arrête et on garde " + j.pot + (j.pot > 1 ? " pts" : " pt") : "On s'arrête"
+        const valides = {}
+        ;(j.trouvees || []).forEach(function (x) { valides["valider:" + x.i] = true })
+        ;(j.bombesDites || []).forEach(function (x) { valides["bombe:" + x.i] = true })
+        if (l.querySelector("button")) {
+            // L'arbitre : on garde son choix tant que l'hôte ne l'a pas confirmé
+            Array.from(l.children).forEach(function (b) {
+                const k = j.etape + "|" + b.dataset.cle
+                const serveur = !!valides[b.dataset.cle]
+                if (voulusNeuf[k] !== undefined && voulusNeuf[k] === serveur) delete voulusNeuf[k]
+                b.classList.toggle("ok", voulusNeuf[k] !== undefined ? voulusNeuf[k] : serveur)
+                b.disabled = !!j.fini
+            })
+            const st = document.getElementById("nf-tel-stop")
+            if (st && j.fini) st.disabled = true
+            return
         }
+        // Les autres : la liste de ce qui a été trouvé
+        l.textContent = ""
+        ;(j.trouvees || []).forEach(function (x) { l.appendChild(ligneNeuf(x.texte, "+" + x.points, "ok")) })
+        ;(j.bombesDites || []).forEach(function (x) { l.appendChild(ligneNeuf("💣 " + x.texte, "−5", "bombe ok")) })
+        if (!l.children.length) l.appendChild(el("p", "info-bas", "Rien encore… les réponses validées apparaîtront ici."))
     }
 
     RENDUS["blacksup"] = function (f, j, p) {

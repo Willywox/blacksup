@@ -1176,7 +1176,7 @@ const ECRANS_DE_PARTIE = [
     "ecran-cm-ecriture", "ecran-cm-statut", "ecran-cm-passage", "ecran-cm-tour", "ecran-cm-mime", "ecran-cm-resultat",
     "ecran-dx-distribution", "ecran-dx-nuit", "ecran-dx-jour", "ecran-dx-vote", "ecran-dx-revelation", "ecran-dx-vus", "ecran-inf-vus",
     "ecran-su-revelation", "ecran-su-tour", "ecran-su-qui", "ecran-su-resultat",
-    "ecran-nf-tour", "ecran-nf-jeu", "ecran-nf-resultat",
+    "ecran-nf-tour", "ecran-nf-passage", "ecran-nf-jeu", "ecran-nf-resultat",
     "ecran-my-secret", "ecran-my-recit", "ecran-my-vote", "ecran-my-resultat"
 ]
 const PAUSES = []
