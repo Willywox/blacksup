@@ -685,7 +685,8 @@
             }
         },
         remplir: function (duos) {
-            $("pm-mode-versus").checked = true
+            // Un seul duo (2 ou 3 joueurs) : on joue à deux, ensemble ; sinon duos contre duos
+            $(duos.length === 1 ? "pm-mode-coop" : "pm-mode-versus").checked = true
             $("pm-liste-duos").textContent = ""
             duos.forEach(function (d) { ajouterDuo(d, false) })
             majMode()

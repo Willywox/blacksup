@@ -15,7 +15,7 @@
 
     const JEUX = [
         { id: "blacksup",    nom: "Black's Up",   route: "#jouer",       ecran: "ecran-parametres", min: 4, max: 60, equipes: true },
-        { id: "passe-mot",   nom: "Passe-Mot",    route: "#passe-mot",   ecran: "ecran-pm-config",  min: 4, max: 60, equipes: true },
+        { id: "passe-mot",   nom: "Passe-Mot",    route: "#passe-mot",   ecran: "ecran-pm-config",  min: 2, max: 60, equipes: true },
         { id: "infiltre",    nom: "L'Infiltré",   route: "#infiltre",    ecran: "ecran-inf-config", min: 4, max: 12 },
         { id: "crea-mime",   nom: "Créa'Mime",    route: "#crea-mime",   ecran: "ecran-cm-config",  min: 4, max: 20, equipes: true },
         { id: "dieux",       nom: "Les Dieux",    route: "#dieux",       ecran: "ecran-dx-config",  min: 5, max: 16 },
