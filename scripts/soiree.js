@@ -10,7 +10,7 @@
 
     const CLE_SOIREE = "blacksup-soiree"
     const CLE_HISTO = "blacksup-soirees"
-    const JOUEURS_MIN = 3, JOUEURS_MAX = 16
+    const JOUEURS_MIN = 2, JOUEURS_MAX = 16
     const HISTO_MAX = 15
 
     const JEUX = [
