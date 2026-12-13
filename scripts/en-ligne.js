@@ -54,11 +54,11 @@
     // Quel jeu correspond à un écran ?
     const PREFIXES = [
         ["ecran-inf-", "infiltre"], ["ecran-dx-", "dieux"], ["ecran-my-", "mytho"], ["ecran-su-", "songs-up"],
-        ["ecran-pm-", "passe-mot"], ["ecran-cm-", "crea-mime"], ["ecran-qdn-", "qui-de-nous"], ["ecran-nf-", "neuf"]
+        ["ecran-pm-", "passe-mot"], ["ecran-cm-", "crea-mime"], ["ecran-qdn-", "qui-de-nous"], ["ecran-nf-", "neuf"], ["ecran-za-", "zamours"]
     ]
     const ECRANS_BU = ["ecran-parametres", "ecran-intro", "ecran-tour", "ecran-verif", "ecran-score", "ecran-regles"]
     const NOMS_JEUX = { "blacksup": "Black's Up", "passe-mot": "Passe-Mot", "infiltre": "L'Infiltré", "crea-mime": "Créa'Mime",
-        "dieux": "Les Dieux", "songs-up": "Songs Up", "mytho": "Le Mytho", "qui-de-nous": "Qui de nous ?", "neuf": "Les 9" }
+        "dieux": "Les Dieux", "songs-up": "Songs Up", "mytho": "Le Mytho", "qui-de-nous": "Qui de nous ?", "neuf": "Les 9", "zamours": "Les Z'amours" }
     function jeuDe(ecran) {
         if (ECRANS_BU.indexOf(ecran) !== -1) return "blacksup"
         for (let i = 0; i < PREFIXES.length; i++) if (ecran.indexOf(PREFIXES[i][0]) === 0) return PREFIXES[i][1]
@@ -784,7 +784,9 @@
         const voteQdn = jeu.id === "qui-de-nous" && jeu.phase !== "resultats" && (jeu.candidats || []).length && !(jeu.votants || []).some(estMoi) && !votesQdn["q" + jeu.numero]
         const tourBU = jeu.id === "blacksup" && jeu.phase === "tour" && vue.prive && vue.prive.mots
         const tourNeuf = jeu.id === "neuf" && jeu.phase === "jeu" && !!document.getElementById("nf-tel-grille")
-        const avecChamps = pub.vue === "vote" || (pub.vue === "jeu" && (tourBU || tourNeuf || peutVoter || voteMytho || voteQdn || (jeu.id === "crea-mime" && jeu.phase === "ecriture" && (jeu.parallele ? (jeu.ecritures || []).some(function (x) { return !x.pret && x.auteurs.some(estMoi) }) : (jeu.auteurs || []).some(estMoi))) || (jeu.id === "infiltre" && jeu.phase === "white" && vue.prive && vue.prive.deviner)))
+        // Les Z'amours : on ne reconstruit pas l'écran pendant qu'on écrit sa réponse libre
+        const saisieZA = jeu.id === "zamours" && jeu.phase === "question" && !!document.getElementById("za-tel-libre")
+        const avecChamps = pub.vue === "vote" || (pub.vue === "jeu" && (tourBU || tourNeuf || saisieZA || peutVoter || voteMytho || voteQdn || (jeu.id === "crea-mime" && jeu.phase === "ecriture" && (jeu.parallele ? (jeu.ecritures || []).some(function (x) { return !x.pret && x.auteurs.some(estMoi) }) : (jeu.auteurs || []).some(estMoi))) || (jeu.id === "infiltre" && jeu.phase === "white" && vue.prive && vue.prive.deviner)))
         if (avecChamps && cle === derniereCle) { majChampsPartages(); return }
         derniereCle = cle
         chronos = []
@@ -1597,6 +1599,111 @@
         ;(j.trouvees || []).forEach(function (x) { l.appendChild(ligneNeuf(x.texte, "+" + x.points, "ok")) })
         ;(j.bombesDites || []).forEach(function (x) { l.appendChild(ligneNeuf("💣 " + x.texte, "−5", "bombe ok")) })
         if (!l.children.length) l.appendChild(el("p", "info-bas", "Rien encore… les réponses validées apparaîtront ici."))
+    }
+
+    // ---------- Les Z'amours ----------
+    const envoisZA = {}
+    function monDuoZA(j) { return (j.duos || []).findIndex(function (d) { return d.noms.some(estMoi) }) }
+    function texteZA(j, i) {
+        const q = j.q
+        if (q.tous) return q.tous
+        const cible = j.cibles[i]
+        if (estMoi(cible)) return q.moi
+        return (q.lui || q.moi).replace("{nom}", cible)
+    }
+    function envoyerZA(type, j, donnees, cle) {
+        envoisZA[cle] = true
+        son("clic")
+        donnees.etape = j.etape
+        envoyer(type, donnees).catch(function () { delete envoisZA[cle]; derniereCle = ""; rendre() })
+        derniereCle = ""
+        rendre()
+    }
+    RENDUS["zamours"] = function (f, j) {
+        const i = monDuoZA(j)
+        const d = i >= 0 ? j.duos[i] : null
+        if (d && j.seul && j.phase === "manche" && j.manche.num === 1) f.appendChild(carteInfo("Test de compatibilité", "Rien que vous deux", "Votre score final sera sur 100."))
+        if ((j.jures || []).some(estMoi)) f.appendChild(carteInfo("Tu es juré", "Tu votes pour les réponses libres", null))
+        if (j.manche && j.phase !== "fin" && j.phase !== "preparation") f.appendChild(el("p", "sl-etiquette", "Manche " + j.manche.num + " / " + j.manche.total + " · " + j.manche.nom + (j.phase === "manche" || j.phase === "scores" ? "" : " · question " + j.numero)))
+        if (j.phase === "manche") f.appendChild(carteInfo(j.manche.nom, j.manche.regle, null))
+        if (j.phase === "mise") {
+            if (d) {
+                const m = (j.mises || [])[i]
+                if (m || envoisZA[j.etape + "|mise"]) f.appendChild(carteInfo("Finale", m ? "Votre mise : " + m : "Mise envoyée…", "Attendez les autres duos."))
+                else {
+                    f.appendChild(carteInfo("Finale · Tout ou rien", "Combien misez-vous ?", "Sans connaître la question. Accord : vous gagnez la mise. Sinon, vous la perdez."))
+                    const r = el("div", "za-mises")
+                    ;[1, 2, 3].forEach(function (v) {
+                        const b = el("button", "za-mise", String(v)); b.type = "button"
+                        b.addEventListener("click", function () { envoyerZA("za-mise", j, { v: v }, j.etape + "|mise") })
+                        r.appendChild(b)
+                    })
+                    f.appendChild(r)
+                }
+            } else f.appendChild(el("p", "sl-detail", "Les duos font leurs mises…"))
+        }
+        if (j.phase === "question" && j.q) {
+            const repondu = (j.repondu || []).some(estMoi) || envoisZA[j.etape + "|rep"]
+            if (!d) f.appendChild(carteInfo("Question", j.q.tous || (j.q.lui || "").replace("{nom}", "…"), "Les duos répondent en secret…"))
+            else if (repondu) f.appendChild(carteInfo("Réponse envoyée ✓", "Pas un mot, pas un regard !", "On attend les autres…"))
+            else {
+                const c = el("div", "za-carte-q")
+                c.appendChild(el("p", "za-q", texteZA(j, i)))
+                if (j.mises && j.mises[i]) c.appendChild(el("p", "sl-detail", "Votre mise : " + j.mises[i]))
+                f.appendChild(c)
+                const type = j.q.type
+                const opts = type === "choix" ? j.q.o : (type === "pancarte" ? d.noms : (type === "echelle" ? ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"] : null))
+                if (opts) {
+                    const z = el("div", "za-options" + (type === "echelle" ? " echelle" : (type === "pancarte" ? " pancarte" : "")))
+                    opts.forEach(function (o) {
+                        const b = el("button", "za-option", o); b.type = "button"
+                        b.addEventListener("click", function () { envoyerZA("za-rep", j, { v: o }, j.etape + "|rep") })
+                        z.appendChild(b)
+                    })
+                    f.appendChild(z)
+                } else {
+                    const z = el("div", "za-libre")
+                    const inp = el("input", "saisie", ""); inp.type = "text"; inp.maxLength = 60; inp.autocomplete = "off"; inp.placeholder = "Ta réponse"; inp.id = "za-tel-libre"
+                    const ok = el("button", "btn btn-or", "Valider"); ok.type = "button"
+                    ok.addEventListener("click", function () { if (inp.value.trim()) envoyerZA("za-rep", j, { v: inp.value.trim() }, j.etape + "|rep") })
+                    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); ok.click() } })
+                    z.appendChild(inp); z.appendChild(ok)
+                    f.appendChild(z)
+                }
+            }
+            f.appendChild(el("p", "sl-detail", (j.repondu || []).length + " réponse" + ((j.repondu || []).length > 1 ? "s" : "") + " reçue" + ((j.repondu || []).length > 1 ? "s" : "")))
+        }
+        if ((j.phase === "revelation" || j.phase === "vote") && j.rev) {
+            const r = j.rev, dd = j.duos[r.duo]
+            f.appendChild(el("p", "sl-etiquette", "Révélation · " + dd.signe + " " + r.noms.join(" & ")))
+            const cartes = el("div", "za-pancartes")
+            r.noms.forEach(function (n, k) {
+                const c = el("div", "za-pancarte")
+                c.appendChild(el("p", "za-pancarte-nom", n))
+                c.appendChild(el("p", "za-pancarte-rep", r.reponses[k] || "— pas de réponse —"))
+                cartes.appendChild(c)
+            })
+            f.appendChild(cartes)
+            if (r.vote && !r.resultat) {
+                const peut = (r.vote.votants || []).some(estMoi) && !(r.vote.faits || []).some(function (x) { return estMoi(x) }) && !envoisZA[j.etape + "|vote"]
+                if (peut) {
+                    const l = el("div", "actions-tour")
+                    const non = el("button", "btn btn-erreur btn-grand", "Pas du tout"); non.type = "button"
+                    const oui = el("button", "btn btn-or btn-grand", "Ça matche"); oui.type = "button"
+                    non.addEventListener("click", function () { envoyerZA("za-vote", j, { oui: false }, j.etape + "|vote") })
+                    oui.addEventListener("click", function () { envoyerZA("za-vote", j, { oui: true }, j.etape + "|vote") })
+                    l.appendChild(non); l.appendChild(oui)
+                    f.appendChild(el("p", "sl-etiquette", "Ça matche ?"))
+                    f.appendChild(l)
+                } else f.appendChild(el("p", "sl-detail", "Vote en cours : " + (r.vote.faits || []).length + " / " + (r.vote.votants || []).length))
+            }
+            if (r.resultat) {
+                const v = r.resultat
+                f.appendChild(carteInfo(v.accord ? "Accord !" : "Raté", v.texte, (v.pts > 0 ? "+" + v.pts : (v.pts < 0 ? "−" + Math.abs(v.pts) : "0")) + (v.bonus ? " · Fusion ! +1" : "")))
+            }
+        }
+        if (j.phase === "fin" && j.fin) f.appendChild(carteInfo("Fin de partie", j.fin.titre, j.fin.detail))
+        if (j.scores && j.scores.length && (j.phase === "manche" || j.phase === "scores" || j.phase === "fin")) f.appendChild(scores(j.scores, j.phase === "fin" ? "Score final" : "Les scores"))
     }
 
     RENDUS["blacksup"] = function (f, j, p) {

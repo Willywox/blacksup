@@ -2782,3 +2782,55 @@ body:has(.chat-bouton:not([hidden])) .ecran.centre > .surtitre:first-child + .ti
 #ecran-nf-jeu .entete-tour { padding-left: 58px; padding-right: 58px; min-height: 44px; }
 body:has(.chat-bouton:not([hidden])) #ecran-nf-jeu .entete-tour { padding-right: 112px; }
 body:has(#ecran-nf-jeu.actif) .chat-bouton { top: max(40px, env(safe-area-inset-top)); right: calc(max(26px, calc((100vw - 460px) / 2 + 26px)) + 54px); }
+
+/* =========================================================
+   LES Z'AMOURS
+   ========================================================= */
+.za-duos { display: flex; flex-direction: column; gap: 8px; }
+.za-duo { display: grid; grid-template-columns: auto 1fr auto 1fr auto; gap: 8px; align-items: center; }
+.za-duo .champ-joueur { min-width: 0; width: 100%; }
+.za-et { font-family: var(--serif); color: var(--or); font-size: 18px; }
+.za-ajouter { align-self: flex-start; background: none; border: 0; cursor: pointer; padding: 8px 0; color: var(--or); }
+.za-ajouter[hidden] { display: none; }
+.za-titre-manche { font-size: clamp(30px, 9vw, 40px); }
+.za-carte-q { width: 100%; padding: 20px 16px; border: 1px solid rgba(var(--or-rvb), .45); border-radius: 20px; background: var(--surface-2); text-align: center; display: flex; flex-direction: column; gap: 8px; }
+.za-q { margin: 0; font-family: var(--serif); font-size: clamp(22px, 6.4vw, 28px); line-height: 1.2; color: var(--texte); text-align: center; }
+.za-q.petit { font-size: 18px; color: var(--texte-2); }
+.za-statuts { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.za-statuts[hidden] { display: none; }
+.za-statut { padding: 12px 14px; border-radius: 14px; border: 1px solid var(--ligne-2); background: var(--surface-2); display: flex; flex-direction: column; gap: 8px; }
+.za-statut-nom { margin: 0; font-weight: 700; font-size: 15px; }
+.za-statut-ligne { display: flex; flex-wrap: wrap; gap: 6px; }
+.za-statut-ok { margin: 0; color: var(--or); font-weight: 700; }
+.za-statut-attente { margin: 0; color: var(--discret); font-size: 14px; }
+.za-pastille { padding: 7px 12px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; color: var(--texte-2); background: none; border: 1px solid var(--ligne-2); }
+.za-pastille.ok { color: var(--or); border-color: var(--or); }
+button.za-pastille { cursor: pointer; }
+button.za-pastille.ici { color: var(--eclat); border-color: rgba(var(--or-rvb), .6); background: rgba(var(--or-rvb), .12); }
+.za-saisie { width: 100%; display: flex; flex-direction: column; gap: 12px; align-items: center; text-align: center; padding: 16px; border-radius: 18px; border: 1px dashed rgba(var(--or-rvb), .6); }
+.za-saisie[hidden] { display: none; }
+.za-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.za-options.echelle { grid-template-columns: repeat(5, 1fr); }
+.za-options.pancarte { grid-template-columns: 1fr 1fr; }
+.za-option { min-height: 54px; padding: 10px; border-radius: 14px; font: inherit; font-size: 15px; font-weight: 600; color: var(--texte); background: var(--surface-2); border: 1px solid var(--ligne-2); cursor: pointer; transition: transform .12s, border-color .2s; }
+.za-option:active { transform: scale(.96); border-color: var(--or); }
+.za-options.pancarte .za-option { min-height: 96px; font-family: var(--serif); font-size: 22px; background: #f3ead8; color: #1a1611; border-color: #f3ead8; }
+.za-libre { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.za-mises { display: flex; gap: 10px; justify-content: center; }
+.za-mise { width: 64px; height: 64px; border-radius: 50%; font-family: var(--serif); font-size: 28px; color: var(--or); background: none; border: 1px solid rgba(var(--or-rvb), .6); cursor: pointer; }
+.za-mise:active { background: rgba(var(--or-rvb), .2); }
+.za-pancartes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+.za-pancarte { padding: 18px 12px; border-radius: 16px; background: #f3ead8; color: #1a1611; text-align: center; display: flex; flex-direction: column; gap: 10px; justify-content: center; min-height: 140px; box-shadow: 0 10px 30px rgba(0,0,0,.35); animation: za-leve .55s cubic-bezier(.2,.8,.2,1) both; }
+.za-pancarte-nom { margin: 0; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #7a6a4f; font-weight: 700; }
+.za-pancarte-rep { margin: 0; font-family: var(--serif); font-size: 24px; line-height: 1.15; overflow-wrap: break-word; }
+@keyframes za-leve { from { opacity: 0; transform: translateY(40px) rotate(-3deg); } to { opacity: 1; transform: none; } }
+.za-verdict { text-align: center; min-height: 64px; }
+.za-verdict-texte { margin: 0; font-family: var(--serif); font-size: 26px; }
+.za-verdict.oui .za-verdict-texte { color: var(--or); }
+.za-verdict.non .za-verdict-texte { color: var(--corail); }
+.za-verdict-points { margin: 4px 0 0; font-size: 18px; font-weight: 700; color: var(--texte-2); }
+.za-votes { width: 100%; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.za-votes[hidden] { display: none; }
+.za-vote-ligne { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; margin: 4px 0; }
+@media (prefers-reduced-motion: reduce) { .za-pancarte { animation: none; } }
+.za-entete { padding: 6px 56px 0; text-align: center; min-height: 34px; }

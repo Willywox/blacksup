@@ -22,6 +22,7 @@
         { id: "songs-up",    nom: "Songs Up",     route: "#songs-up",    ecran: "ecran-su-config",  min: 3, max: 12 },
         { id: "mytho",       nom: "Le Mytho",     route: "#mytho",       ecran: "ecran-my-config",  min: 3, max: 12 },
         { id: "neuf",        nom: "Les 9",        route: "#neuf",        ecran: "ecran-nf-config",  min: 2, max: 40, equipes: true },
+        { id: "zamours",     nom: "Les Z'amours", route: "#zamours",     ecran: "ecran-za-config",  min: 2, max: 16, equipes: true },
         { id: "qui-de-nous", nom: "Qui de nous ?", route: "#qui-de-nous", ecran: "ecran-qdn-jeu",   min: 1, max: 99, entracte: true }
     ]
     function infoJeu(id) { return JEUX.filter(function (j) { return j.id === id })[0] }
@@ -460,6 +461,14 @@
         if (id === "crea-mime") return tirage(tous, 2)
         // Les 9 : 2 équipes au lancement ; « Nouveau tirage » garde le nombre d'équipes choisi (jusqu'à 4)
         if (id === "neuf") return tirage(tous, retirage ? Math.max(2, Math.min(JEUX_SOIREE.neuf.nbEquipes(), 4, n)) : 2)
+        // Les Z'amours : des duos tirés au hasard (à corriger à la main pour les vrais couples), le joueur en trop est juré
+        if (id === "zamours") {
+            const nb = Math.min(5, Math.floor(n / 2))
+            const m = melanger(tous.slice())
+            const duos = []
+            for (let k = 0; k < nb; k++) duos.push([m[2 * k], m[2 * k + 1]])
+            return { duos: duos, jures: m.slice(nb * 2) }
+        }
         if (id === "passe-mot") {
             const duos = Math.min(4, Math.floor(n / 2))
             const reste = n - duos * 2
