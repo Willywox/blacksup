@@ -115,17 +115,13 @@
         const duos = lireDuos().filter(function (d) { return d[0] && d[1] })
         if (!duos.length) return
         sauverZA()
-        const banque = ZAMOURS_QUESTIONS[mode()] || ZAMOURS_QUESTIONS.amour
         za = {
             partie: Date.now() % 1000000,
             mode: mode(),
             nbq: nbQ(),
             duos: duos.map(function (d) { return { noms: d, points: 0, serie: 0, meilleureSerie: 0, accords: 0 } }),
             jures: jures(),
-            pioches: {
-                choix: melanger(banque.choix.slice()), pancarte: melanger(banque.pancarte.slice()),
-                echelle: melanger(banque.echelle.slice()), libre: melanger(banque.libre.slice())
-            },
+            pioches: { choix: [], pancarte: [], echelle: [], libre: [] },
             mi: 0, qi: 0, seq: 0
         }
         enJeuZA = true
@@ -165,9 +161,28 @@
     $("za-manche-go").addEventListener("click", function () { if (ecranActif("ecran-za-manche")) preparerQuestion() })
 
     // ---------- Une question ----------
+    // Les questions déjà vues récemment passent en dernier, pour varier d'une partie à l'autre
+    const CLE_VUES = "blacksup-zamours-vues"
+    function cleQ(b) { return typeof b === "string" ? b : (b.tous || b.moi) }
+    function vues() { try { return JSON.parse(localStorage.getItem(CLE_VUES)) || [] } catch (e) { return [] } }
+    function marquerVue(b) {
+        const l = vues().filter(function (x) { return x !== cleQ(b) })
+        l.push(cleQ(b))
+        try { localStorage.setItem(CLE_VUES, JSON.stringify(l.slice(-400))) } catch (e) { }
+    }
     function tirer(type) {
-        if (!za.pioches[type].length) za.pioches[type] = melanger((ZAMOURS_QUESTIONS[za.mode] || ZAMOURS_QUESTIONS.amour)[type].slice())
-        return za.pioches[type].pop()
+        if (!za.pioches[type].length) {
+            const v = vues()
+            const toutes = melanger(banqueZamours(za.mode, type).slice())
+            const neuves = toutes.filter(function (b) { return v.indexOf(cleQ(b)) === -1 })
+            const deja = toutes.filter(function (b) { return v.indexOf(cleQ(b)) !== -1 })
+                .sort(function (a, b) { return v.indexOf(cleQ(b)) - v.indexOf(cleQ(a)) })
+            // pop() prend la fin : les neuves d'abord, puis les plus anciennement vues
+            za.pioches[type] = deja.concat(neuves)
+        }
+        const b = za.pioches[type].pop()
+        marquerVue(b)
+        return b
     }
     function preparerQuestion() {
         const m = manche()
@@ -179,6 +194,7 @@
         za.cibles = za.duos.map(function (d) { return d.noms[(za.qi + za.mi) % 2] })
         za.reponses = {}
         za.mises = {}
+        za.propositions = {}
         za.resultats = za.duos.map(function () { return null })
         za.votes = {}
         za.rev = -1
@@ -225,21 +241,40 @@
             const l = document.createElement("div"); l.className = "za-statut"
             const n = document.createElement("p"); n.className = "za-statut-nom"; remplirDuo(n, i); l.appendChild(n)
             const m = za.mises[i]
+            const props = za.propositions[i] || {}
             if (m) { const s = document.createElement("p"); s.className = "za-statut-ok"; s.textContent = "Mise : " + m; l.appendChild(s) }
             else if (d.noms.some(ici)) {
                 const r = document.createElement("div"); r.className = "za-mises"
                 ;[1, 2, 3].forEach(function (v) {
                     const b = document.createElement("button"); b.type = "button"; b.className = "za-mise"; b.textContent = v
                     b.setAttribute("aria-label", "Miser " + v)
-                    b.addEventListener("click", function () { miser(i, v) })
+                    // Membres sans téléphone : leur choix se fait ici. Si l'autre a un téléphone, il faut le même chiffre.
+                    const enLigneDuo = d.noms.filter(function (n) { return !ici(n) })
+                    const ichoix = d.noms.filter(ici).map(function (n) { return props[n.toLowerCase()] })[0]
+                    if (enLigneDuo.length && ichoix === v) b.classList.add("choisie")
+                    b.addEventListener("click", function () {
+                        if (!enLigneDuo.length) { miser(i, v); return }
+                        d.noms.filter(ici).forEach(function (n) { proposer(n, v) })
+                    })
                     r.appendChild(b)
                 })
                 l.appendChild(r)
-            } else { const s = document.createElement("p"); s.className = "za-statut-attente"; s.textContent = "Choisit sur ses téléphones…"; l.appendChild(s) }
+                const tel = d.noms.filter(function (n) { return !ici(n) })
+                if (tel.length) {
+                    const s = document.createElement("p"); s.className = "za-statut-attente"
+                    s.textContent = tel.map(function (n) { return props[n.toLowerCase()] ? n + " propose " + props[n.toLowerCase()] : n + " choisit sur son téléphone…" }).join(" · ") + " — choisis le même chiffre pour valider."
+                    l.appendChild(s)
+                }
+            } else {
+                const s = document.createElement("p"); s.className = "za-statut-attente"
+                const dit = d.noms.filter(function (n) { return props[n.toLowerCase()] })
+                s.textContent = dit.length ? dit.map(function (n) { return n + " propose " + props[n.toLowerCase()] }).join(" · ") + (dit.length === 2 ? " : pas d'accord !" : "") : "Choisit sur ses téléphones…"
+                l.appendChild(s)
+            }
             z.appendChild(l)
         })
         const toutes = za.duos.every(function (_, i) { return za.mises[i] })
-        $("za-mise-ok").textContent = toutes ? "Voir la question" : "Voir la question (mise de 1 pour les autres)"
+        $("za-mise-ok").textContent = toutes ? "Voir la question" : "Voir la question (sinon, la plus petite mise proposée)"
         if (window.diffuserJeu) diffuserJeu()
     }
     function miser(i, v) {
@@ -249,9 +284,26 @@
         majMise()
         if (za.duos.every(function (_, k) { return za.mises[k] })) setTimeout(function () { if (za.phase === "mise") afficherQuestion() }, 700)
     }
+    // Sur les téléphones : chacun propose une mise, elle n'est validée que si les deux sont d'accord
+    function proposer(nom, v) {
+        const i = duoDe(nom)
+        if (za.phase !== "mise" || i < 0 || za.mises[i] || [1, 2, 3].indexOf(v) === -1) return
+        const d = za.duos[i]
+        const p = za.propositions[i] = za.propositions[i] || {}
+        p[nom.toLowerCase()] = v
+        const autre = d.noms.filter(function (n) { return !memeNom(n, nom) })[0]
+        if (p[autre.toLowerCase()] === v) { miser(i, v); return }
+        son("clic")
+        majMise()
+    }
+    function miseParDefaut(i) {
+        const p = za.propositions[i] || {}
+        const vals = Object.keys(p).map(function (k) { return p[k] })
+        return vals.length ? Math.min.apply(null, vals) : 1
+    }
     $("za-mise-ok").addEventListener("click", function () {
         if (za.phase !== "mise") return
-        za.duos.forEach(function (_, i) { if (!za.mises[i]) za.mises[i] = 1 })
+        za.duos.forEach(function (_, i) { if (!za.mises[i]) za.mises[i] = miseParDefaut(i) })
         afficherQuestion()
     })
 
@@ -588,6 +640,7 @@
                 pub.q = { type: za.q.type, tous: za.q.brut.tous || za.q.brut.texte || null, moi: za.q.brut.moi || null, lui: za.q.brut.lui || null, o: za.q.type === "choix" ? za.q.brut.o : null }
                 pub.cibles = za.cibles
                 pub.mises = za.duos.map(function (_, i) { return za.mises[i] || 0 })
+                pub.propositions = za.duos.map(function (d, i) { const p = za.propositions[i] || {}; return d.noms.map(function (n) { return p[n.toLowerCase()] || 0 }) })
                 pub.repondu = tousJoueurs().filter(aRepondu)
             }
             if (za.phase === "revelation" || za.phase === "vote") {
@@ -605,7 +658,7 @@
         surMessage: function (type, de, d) {
             if (!za || !d || d.etape !== etape()) return
             if (type === "za-rep" && za.phase === "question") enregistrerReponse(tousJoueurs().filter(function (n) { return memeNom(n, de) })[0] || "", d.v)
-            else if (type === "za-mise" && za.phase === "mise") { const i = duoDe(de); if (i >= 0) miser(i, parseInt(d.v, 10)) }
+            else if (type === "za-mise" && za.phase === "mise") proposer(tousJoueurs().filter(function (n) { return memeNom(n, de) })[0] || "", parseInt(d.v, 10))
             else if (type === "za-vote" && za.phase === "vote") voter(de, !!d.oui)
         },
         remplir: function (donnees) {

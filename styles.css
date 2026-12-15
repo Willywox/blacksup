@@ -2834,3 +2834,6 @@ button.za-pastille.ici { color: var(--eclat); border-color: rgba(var(--or-rvb), 
 .za-vote-ligne { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; margin: 4px 0; }
 @media (prefers-reduced-motion: reduce) { .za-pancarte { animation: none; } }
 .za-entete { padding: 6px 56px 0; text-align: center; min-height: 34px; }
+.za-mise { position: relative; }
+.za-mise.choisie { background: var(--or); color: #1a1408; border-color: var(--or); }
+.za-mise.partenaire::after { content: ""; position: absolute; top: 2px; right: 2px; width: 14px; height: 14px; border-radius: 50%; background: #e8b4c4; border: 2px solid var(--fond, #120e0a); }

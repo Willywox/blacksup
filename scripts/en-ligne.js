@@ -1603,6 +1603,7 @@
 
     // ---------- Les Z'amours ----------
     const envoisZA = {}
+    const miseZA = {}
     function monDuoZA(j) { return (j.duos || []).findIndex(function (d) { return d.noms.some(estMoi) }) }
     function texteZA(j, i) {
         const q = j.q
@@ -1610,6 +1611,21 @@
         const cible = j.cibles[i]
         if (estMoi(cible)) return q.moi
         return (q.lui || q.moi).replace("{nom}", cible)
+    }
+    function consigneZA(j, i) {
+        const q = j.q
+        if (q.type === "pancarte") return "Lève la même pancarte que " + autreZA(j, i) + " !"
+        if (q.tous) return "Question sur votre duo : donnez la même réponse que " + autreZA(j, i) + " !"
+        if (estMoi(j.cibles[i])) return "C'est sur toi : réponds sincèrement, " + autreZA(j, i) + " doit deviner."
+        return "Devine la réponse de " + j.cibles[i] + "."
+    }
+    function autreZA(j, i) { return j.duos[i].noms.filter(function (n) { return !estMoi(n) })[0] }
+    // La question telle qu'on la lit à la révélation (à la 3e personne)
+    function texteRevZA(j, r) {
+        const q = j.q
+        if (q.tous) return q.tous
+        const t = (q.lui || q.moi).replace("{nom}", r.cible)
+        return t.charAt(0).toUpperCase() + t.slice(1)
     }
     function envoyerZA(type, j, donnees, cle) {
         envoisZA[cle] = true
@@ -1629,16 +1645,30 @@
         if (j.phase === "mise") {
             if (d) {
                 const m = (j.mises || [])[i]
-                if (m || envoisZA[j.etape + "|mise"]) f.appendChild(carteInfo("Finale", m ? "Votre mise : " + m : "Mise envoyée…", "Attendez les autres duos."))
+                if (m) f.appendChild(carteInfo("Finale", "Votre mise : " + m, "Vous êtes d'accord ! Attendez les autres duos."))
                 else {
-                    f.appendChild(carteInfo("Finale · Tout ou rien", "Combien misez-vous ?", "Sans connaître la question. Accord : vous gagnez la mise. Sinon, vous la perdez."))
+                    // Chacun propose ; la mise est validée quand les deux choisissent le même chiffre
+                    const props = (j.propositions || [])[i] || [0, 0]
+                    const k = d.noms.findIndex(estMoi)
+                    const autre = d.noms[1 - k]
+                    const voulu = miseZA[j.etape] || props[k]
+                    const sienne = props[1 - k]
+                    f.appendChild(carteInfo("Finale · Tout ou rien", "Combien misez-vous ?", "Mettez-vous d'accord avec " + autre + " : la mise est validée quand vous choisissez le même chiffre. Accord sur la question : vous gagnez la mise. Sinon, vous la perdez."))
                     const r = el("div", "za-mises")
                     ;[1, 2, 3].forEach(function (v) {
-                        const b = el("button", "za-mise", String(v)); b.type = "button"
-                        b.addEventListener("click", function () { envoyerZA("za-mise", j, { v: v }, j.etape + "|mise") })
+                        const b = el("button", "za-mise" + (voulu === v ? " choisie" : "") + (sienne === v ? " partenaire" : ""), String(v)); b.type = "button"
+                        b.setAttribute("aria-pressed", voulu === v ? "true" : "false")
+                        b.addEventListener("click", function () {
+                            if (miseZA[j.etape] === v) return
+                            miseZA[j.etape] = v
+                            son("clic")
+                            envoyer("za-mise", { v: v, etape: j.etape }).catch(function () { delete miseZA[j.etape] })
+                            derniereCle = ""; rendre()
+                        })
                         r.appendChild(b)
                     })
                     f.appendChild(r)
+                    f.appendChild(el("p", "sl-detail sl-centre", sienne ? autre + " propose " + sienne + (voulu && voulu !== sienne ? " : pas d'accord !" : "") : autre + " n'a pas encore choisi…"))
                 }
             } else f.appendChild(el("p", "sl-detail", "Les duos font leurs mises…"))
         }
@@ -1649,6 +1679,7 @@
             else {
                 const c = el("div", "za-carte-q")
                 c.appendChild(el("p", "za-q", texteZA(j, i)))
+                c.appendChild(el("p", "sl-detail", consigneZA(j, i)))
                 if (j.mises && j.mises[i]) c.appendChild(el("p", "sl-detail", "Votre mise : " + j.mises[i]))
                 f.appendChild(c)
                 const type = j.q.type
@@ -1676,10 +1707,12 @@
         if ((j.phase === "revelation" || j.phase === "vote") && j.rev) {
             const r = j.rev, dd = j.duos[r.duo]
             f.appendChild(el("p", "sl-etiquette", "Révélation · " + dd.signe + " " + r.noms.join(" & ")))
+            if (j.q) { const cq = el("div", "za-carte-q"); cq.appendChild(el("p", "za-q petit", texteRevZA(j, r))); f.appendChild(cq) }
             const cartes = el("div", "za-pancartes")
+            const parCible = j.q && !j.q.tous && j.q.type !== "pancarte"
             r.noms.forEach(function (n, k) {
                 const c = el("div", "za-pancarte")
-                c.appendChild(el("p", "za-pancarte-nom", n))
+                c.appendChild(el("p", "za-pancarte-nom", n + (parCible ? (n === r.cible ? " · sa réponse" : " · devine") : "")))
                 c.appendChild(el("p", "za-pancarte-rep", r.reponses[k] || "— pas de réponse —"))
                 cartes.appendChild(c)
             })
