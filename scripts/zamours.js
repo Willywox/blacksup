@@ -17,7 +17,7 @@
         { id: "pancartes", type: "pancarte", nom: "Les pancartes", regle: "« Qui des deux… ? » Chacun lève la pancarte d'un prénom. Même pancarte : +1.", points: "+1 par accord" },
         { id: "tete", type: "echelle", nom: "Dans sa tête", regle: "L'un se note de 1 à 10, l'autre devine sa note. Pile : +3. À un point près : +1.", points: "+3 pile · +1 à un point près" },
         { id: "libre", type: "libre", nom: "Réponse libre", regle: "Chacun écrit sa réponse. Les autres joueurs votent : ça matche ? +2.", points: "+2 si ça matche" },
-        { id: "finale", type: "finale", nom: "Tout ou rien", regle: "Chaque duo découvre la question, puis mise 1, 2 ou 3 points selon sa confiance. Accord : on gagne la mise. Sinon : on la perd.", points: "± la mise" }
+        { id: "finale", type: "finale", nom: "Tout ou rien", regle: "Avant chaque question, chaque duo mise 1, 2 ou 3 points. Accord : on gagne la mise. Sinon : on la perd.", points: "± la mise" }
     ]
     const MAX_PAR_MANCHE = { choix: 1, pancarte: 1, echelle: 3, libre: 2, finale: 3 }
 
@@ -231,7 +231,6 @@
         za.phase = "mise"
         za.seq++
         $("za-mise-num").textContent = "Finale · question " + (za.qi + 1) + " sur " + za.nbq
-        $("za-mise-q").textContent = texteGenerique()
         majMise()
         afficher("ecran-za-mise")
     }
@@ -275,7 +274,7 @@
             z.appendChild(l)
         })
         const toutes = za.duos.every(function (_, i) { return za.mises[i] })
-        $("za-mise-ok").textContent = toutes ? "Passer aux réponses" : "Passer aux réponses (sinon, la plus petite mise proposée)"
+        $("za-mise-ok").textContent = toutes ? "Voir la question" : "Voir la question (sinon, la plus petite mise proposée)"
         if (window.diffuserJeu) diffuserJeu()
     }
     function miser(i, v) {

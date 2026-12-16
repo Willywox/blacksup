@@ -24,32 +24,32 @@
             if (apparence) document.documentElement.setAttribute("data-theme", apparence)
         } catch (e) {}
     </script>
-    <link rel="stylesheet" href="styles.css?v=53">
-    <script src="scripts/animations.js?v=53" defer></script>
-    <script src="scripts/app.js?v=53" defer></script>
-    <script src="scripts/sons.js?v=53" defer></script>
-    <script src="scripts/mots.js?v=53" defer></script>
-    <script src="scripts/mots-adultes.js?v=53" defer></script>
-    <script src="scripts/jeu.js?v=53" defer></script>
-    <script src="scripts/outils-joueurs.js?v=53" defer></script>
-    <script src="scripts/passe-mot.js?v=53" defer></script>
-    <script src="scripts/infiltre-paires.js?v=53" defer></script>
-    <script src="scripts/infiltre.js?v=53" defer></script>
-    <script src="scripts/crea-mime.js?v=53" defer></script>
-    <script src="scripts/dieux.js?v=53" defer></script>
-    <script src="scripts/songs.js?v=53" defer></script>
-    <script src="scripts/songs-up.js?v=53" defer></script>
-    <script src="scripts/qui-mytho-contenus.js?v=53" defer></script>
-    <script src="scripts/qui-de-nous.js?v=53" defer></script>
-    <script src="scripts/mytho.js?v=53" defer></script>
-    <script src="scripts/neuf-questions.js?v=53" defer></script>
-    <script src="scripts/neuf.js?v=53" defer></script>
-    <script src="scripts/zamours-questions.js?v=53" defer></script>
-    <script src="scripts/zamours.js?v=53" defer></script>
-    <script src="scripts/soiree.js?v=53" defer></script>
-    <script src="scripts/en-ligne.js?v=53" defer></script>
-    <script src="scripts/apparence.js?v=53" defer></script>
-    <script src="scripts/adulte.js?v=53" defer></script>
+    <link rel="stylesheet" href="styles.css?v=54">
+    <script src="scripts/animations.js?v=54" defer></script>
+    <script src="scripts/app.js?v=54" defer></script>
+    <script src="scripts/sons.js?v=54" defer></script>
+    <script src="scripts/mots.js?v=54" defer></script>
+    <script src="scripts/mots-adultes.js?v=54" defer></script>
+    <script src="scripts/jeu.js?v=54" defer></script>
+    <script src="scripts/outils-joueurs.js?v=54" defer></script>
+    <script src="scripts/passe-mot.js?v=54" defer></script>
+    <script src="scripts/infiltre-paires.js?v=54" defer></script>
+    <script src="scripts/infiltre.js?v=54" defer></script>
+    <script src="scripts/crea-mime.js?v=54" defer></script>
+    <script src="scripts/dieux.js?v=54" defer></script>
+    <script src="scripts/songs.js?v=54" defer></script>
+    <script src="scripts/songs-up.js?v=54" defer></script>
+    <script src="scripts/qui-mytho-contenus.js?v=54" defer></script>
+    <script src="scripts/qui-de-nous.js?v=54" defer></script>
+    <script src="scripts/mytho.js?v=54" defer></script>
+    <script src="scripts/neuf-questions.js?v=54" defer></script>
+    <script src="scripts/neuf.js?v=54" defer></script>
+    <script src="scripts/zamours-questions.js?v=54" defer></script>
+    <script src="scripts/zamours.js?v=54" defer></script>
+    <script src="scripts/soiree.js?v=54" defer></script>
+    <script src="scripts/en-ligne.js?v=54" defer></script>
+    <script src="scripts/apparence.js?v=54" defer></script>
+    <script src="scripts/adulte.js?v=54" defer></script>
 </head>
 <body>
     <main class="app">
@@ -1636,7 +1636,7 @@
                 <article class="regle"><p class="chiffre">II</p><div><h2>Les pancartes</h2><p>«&#160;Qui des deux est le plus jaloux&#160;?&#160;» Chacun lève la pancarte d'un prénom. Même pancarte&#160;: <b>+1</b>.</p></div></article>
                 <article class="regle"><p class="chiffre">III</p><div><h2>Dans sa tête</h2><p>L'un se note de 1 à 10, l'autre devine. Pile&#160;: <b>+3</b>. À un point près&#160;: <b>+1</b>.</p></div></article>
                 <article class="regle"><p class="chiffre">IV</p><div><h2>Réponse libre</h2><p>Chacun écrit sa réponse. Les autres joueurs votent&#160;: ça matche&#160;? <b>+2</b>.</p></div></article>
-                <article class="regle"><p class="chiffre">V</p><div><h2>Tout ou rien</h2><p>La finale&#160;: chaque duo découvre la question, puis mise 1, 2 ou 3 points selon sa confiance. Accord, on gagne la mise. Sinon, on la perd.</p></div></article>
+                <article class="regle"><p class="chiffre">V</p><div><h2>Tout ou rien</h2><p>La finale&#160;: chaque duo mise 1, 2 ou 3 points avant la question. Accord, on gagne la mise. Sinon, on la perd.</p></div></article>
                 <article class="regle"><p class="chiffre">★</p><div><h2>Bonus Fusion</h2><p>3 accords d'affilée&#160;: <b>+1</b>. Et à deux seulement, c'est le <b>test de compatibilité</b>&#160;: un score sur 100.</p></div></article>
             </div>
             <a href="#zamours" class="btn btn-or">Compris, on joue</a>
@@ -1699,12 +1699,11 @@
             <p class="surtitre" id="za-mise-num">Finale</p>
             <div class="pile-centre" style="gap: 8px">
                 <h1 class="nom-equipe za-titre-manche" style="padding: 0 44px">Faites vos mises</h1>
-                <p class="consigne">Voici la question. Selon votre confiance, misez 1, 2 ou 3 points. Les deux du duo doivent choisir le même chiffre.</p>
+                <p class="consigne">Chaque duo mise 1, 2 ou 3 points, sans connaître la question. Sur les téléphones, ou ici pour les duos sans téléphone.</p>
             </div>
-            <div class="za-carte-q"><p class="za-q" id="za-mise-q"></p></div>
             <div class="za-statuts" id="za-mise-duos"></div>
             <div class="pousse"></div>
-            <button id="za-mise-ok" class="btn btn-contour" type="button">Passer aux réponses</button>
+            <button id="za-mise-ok" class="btn btn-contour" type="button">Voir la question</button>
         </section>
 
         <section id="ecran-za-question" class="ecran" style="gap: 16px">

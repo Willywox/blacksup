@@ -4,7 +4,7 @@
 // pour que tous les téléphones récupèrent la nouvelle version.
 // =========================================================
 
-const VERSION = "blacksup-v53"
+const VERSION = "blacksup-v54"
 
 const FICHIERS = [
     "./",
