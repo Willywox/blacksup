@@ -1645,6 +1645,12 @@
         if (j.phase === "mise") {
             if (d) {
                 const m = (j.mises || [])[i]
+                if (j.q) {
+                    const cq = el("div", "za-carte-q")
+                    cq.appendChild(el("p", "za-q", texteZA(j, i)))
+                    cq.appendChild(el("p", "sl-detail", consigneZA(j, i)))
+                    f.appendChild(cq)
+                }
                 if (m) f.appendChild(carteInfo("Finale", "Votre mise : " + m, "Vous êtes d'accord ! Attendez les autres duos."))
                 else {
                     // Chacun propose ; la mise est validée quand les deux choisissent le même chiffre
@@ -1653,7 +1659,7 @@
                     const autre = d.noms[1 - k]
                     const voulu = miseZA[j.etape] || props[k]
                     const sienne = props[1 - k]
-                    f.appendChild(carteInfo("Finale · Tout ou rien", "Combien misez-vous ?", "Mettez-vous d'accord avec " + autre + " : la mise est validée quand vous choisissez le même chiffre. Accord sur la question : vous gagnez la mise. Sinon, vous la perdez."))
+                    f.appendChild(carteInfo("Finale · Tout ou rien", "Combien misez-vous ?", "Vous répondrez juste après. Choisissez le même chiffre que " + autre + " pour valider. Accord : vous gagnez la mise. Sinon, vous la perdez."))
                     const r = el("div", "za-mises")
                     ;[1, 2, 3].forEach(function (v) {
                         const b = el("button", "za-mise" + (voulu === v ? " choisie" : "") + (sienne === v ? " partenaire" : ""), String(v)); b.type = "button"
