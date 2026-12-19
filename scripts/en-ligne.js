@@ -1640,7 +1640,8 @@
         const d = i >= 0 ? j.duos[i] : null
         if (d && j.seul && j.phase === "manche" && j.manche.num === 1) f.appendChild(carteInfo("Test de compatibilité", "Rien que vous deux", "Votre score final sera sur 100."))
         if ((j.jures || []).some(estMoi)) f.appendChild(carteInfo("Tu es juré", "Tu votes pour les réponses libres", null))
-        if (j.manche && j.phase !== "fin" && j.phase !== "preparation") f.appendChild(el("p", "sl-etiquette", "Manche " + j.manche.num + " / " + j.manche.total + " · " + j.manche.nom + (j.phase === "manche" || j.phase === "scores" ? "" : " · question " + j.numero)))
+        if (j.phase === "scores") f.appendChild(carteInfo("Fin de la manche " + (j.manche.num - 1), j.seul ? j.points + " point" + (j.points > 1 ? "s" : "") + " pour votre duo" : "Pause", "Prochaine manche : " + j.manche.nom))
+        else if (j.manche && j.phase !== "fin" && j.phase !== "preparation") f.appendChild(el("p", "sl-etiquette", "Manche " + j.manche.num + " / " + j.manche.total + " · " + j.manche.nom + (j.phase === "manche" || j.phase === "scores" ? "" : " · question " + j.numero)))
         if (j.phase === "manche") f.appendChild(carteInfo(j.manche.nom, j.manche.regle, null))
         if (j.phase === "mise") {
             if (d) {

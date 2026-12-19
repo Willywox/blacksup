@@ -137,6 +137,14 @@
     function duoDe(nom) { for (let i = 0; i < za.duos.length; i++) if (za.duos[i].noms.some(function (n) { return memeNom(n, nom) })) return i; return -1 }
     function etape() { return za.partie + "-" + za.seq }
     function enLigne() { return !!(window.Salle && Salle.actif()) }
+    // En ligne, l'hôte qui joue répond sur son propre téléphone (l'écran de l'hôte)
+    function hoteJoueur() {
+        if (!enLigne()) return null
+        let n = null
+        try { n = JSON.parse(localStorage.getItem("blacksup-mon-prenom") || "null") } catch (e) { }
+        if (!n) return null
+        return tousJoueurs().filter(function (x) { return memeNom(x, n) && !estEnLigne(x) && duoDe(x) >= 0 })[0] || null
+    }
     function ici(nom) { return !enLigne() || !estEnLigne(nom) }
     function remplirDuo(el, i) {
         el.textContent = ""
@@ -320,6 +328,8 @@
         fermerSaisie()
         majQuestion()
         afficher("ecran-za-question")
+        const h = hoteJoueur()
+        if (h && !aRepondu(h)) ouvrirSaisie(h)
     }
     function aRepondu(n) { return za.reponses[n.toLowerCase()] !== undefined }
     function majQuestion() {
@@ -333,7 +343,7 @@
             const r = document.createElement("div"); r.className = "za-statut-ligne"
             d.noms.forEach(function (nom) {
                 if (aRepondu(nom)) { const s = document.createElement("span"); s.className = "za-pastille ok"; s.textContent = nom + " ✓"; r.appendChild(s) }
-                else if (ici(nom)) { const b = document.createElement("button"); b.type = "button"; b.className = "za-pastille ici"; b.textContent = nom + " · répondre ici"; b.addEventListener("click", function () { ouvrirSaisie(nom) }); r.appendChild(b) }
+                else if (ici(nom)) { const b = document.createElement("button"); b.type = "button"; b.className = "za-pastille ici"; b.textContent = memeNom(nom, hoteJoueur() || "") ? nom + " (toi) · répondre" : nom + " · répondre ici"; b.addEventListener("click", function () { ouvrirSaisie(nom) }); r.appendChild(b) }
                 else { const s = document.createElement("span"); s.className = "za-pastille"; s.textContent = nom + " …"; r.appendChild(s) }
             })
             l.appendChild(r)
@@ -633,7 +643,8 @@
                 jures: za.jures,
                 equipes: za.duos.map(function (d, i) { return { nom: d.noms.join(" & "), noms: d.noms, signe: SYMBOLES[i % SYMBOLES.length].signe, couleur: SYMBOLES[i % SYMBOLES.length].couleur } }),
                 scores: za.duos.length > 1 ? scoresPublics() : [],
-                seul: za.duos.length === 1
+                seul: za.duos.length === 1,
+                points: za.duos.length === 1 ? za.duos[0].points : null
             }
             if (za.q && (za.phase === "mise" || za.phase === "question" || za.phase === "revelation" || za.phase === "vote")) {
                 // La question elle-même n'est pas secrète ; seules les réponses le sont, jusqu'à la révélation de chaque duo
