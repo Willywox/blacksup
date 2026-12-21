@@ -1127,6 +1127,7 @@ const ROUTES = {
     "#soiree-joueurs": "ecran-soiree-joueurs",
     "#soiree-bilan": "ecran-soiree-bilan",
     "#historique": "ecran-historique",
+    "#signalements": "ecran-signalements",
     "#rejoindre": "ecran-rejoindre",
     "#salle": "ecran-salle"
 }

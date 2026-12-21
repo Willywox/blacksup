@@ -2837,3 +2837,22 @@ button.za-pastille.ici { color: var(--eclat); border-color: rgba(var(--or-rvb), 
 .za-mise { position: relative; }
 .za-mise.choisie { background: var(--or); color: #1a1408; border-color: var(--or); }
 .za-mise.partenaire::after { content: ""; position: absolute; top: 2px; right: 2px; width: 14px; height: 14px; border-radius: 50%; background: #e8b4c4; border: 2px solid var(--fond, #120e0a); }
+
+/* ---------- Signaler ---------- */
+.lien-signaler { display: inline-flex; align-items: center; gap: 5px; align-self: center; margin: 2px auto 0; padding: 4px 8px; background: none; border: 0; color: var(--texte-2); opacity: .55; font: inherit; font-size: 12px; letter-spacing: .02em; cursor: pointer; }
+.lien-signaler:hover, .lien-signaler:focus-visible { opacity: 1; }
+.lien-signaler .i-rond { display: inline-grid; place-items: center; width: 14px; height: 14px; border: 1.2px solid currentColor; border-radius: 50%; font-size: 9px; font-weight: 700; font-style: italic; font-family: Georgia, serif; line-height: 1; }
+.fenetre-signalement { justify-content: flex-start; padding-top: max(56px, env(safe-area-inset-top)); overflow-y: auto; }
+.fenetre-signalement .saisie { max-width: 408px; width: 100%; }
+.sig-choix { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 420px; }
+.sig-etiquette { margin: 10px 0 0; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--texte-2); }
+.sig-element-seul { margin: 0; font-size: 18px; line-height: 1.35; max-width: 420px; }
+.sig-puce { padding: 9px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .05); color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
+.sig-puce.actif { background: var(--or); border-color: var(--or); color: #1a1408; }
+.sig-merci { position: fixed; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 40; padding: 12px 20px; border-radius: 999px; background: var(--or); color: #1a1408; font-weight: 600; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); animation: sig-entre .25s ease-out; }
+.sig-merci.part { opacity: 0; transition: opacity .35s; }
+@keyframes sig-entre { from { opacity: 0; transform: translate(-50%, 10px); } }
+.sigl-liste { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.sigl-liste li { padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .08); }
+.sigl-texte { margin: 0 0 4px; font-size: 16px; }
+.sigl-meta { margin: 0; font-size: 13px; color: var(--texte-2); }

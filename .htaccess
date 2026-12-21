@@ -2,7 +2,7 @@
 # Black's Up! — tout le site est protégé par mot de passe.
 # Chaque page et chaque fichier passent par acces.php,
 # sauf la porte d'entrée elle-même, le service worker,
-# le manifeste, les icônes et les salles en ligne (qui vérifient l'accès elles-mêmes).
+# le manifeste, les icônes, les salles en ligne et les signalements (qui vérifient l'accès eux-mêmes).
 # =========================================================
 Options -Indexes
 DirectoryIndex index.html
@@ -19,6 +19,7 @@ RewriteRule ^sw\.js$ - [L]
 RewriteRule ^manifest\.json$ - [L]
 RewriteRule ^icones/ - [L]
 RewriteRule ^api/salle\.php$ - [L]
+RewriteRule ^api/signalements\.php$ - [L]
 RewriteRule ^api/ - [F,L]
 
 # Tout le reste : derrière le mot de passe
