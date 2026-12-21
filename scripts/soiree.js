@@ -180,7 +180,7 @@
             const badge = document.createElement("span"); badge.className = "so-badge-apn"; badge.setAttribute("aria-hidden", "true")
             badge.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>'
             b.appendChild(badge)
-            b.addEventListener("click", function () { cible = i; $("so-fichier").click() })
+            b.addEventListener("click", function () { cible = i; window.ouvrirCamera($("so-fichier")) })
             const nom = document.createElement("span"); nom.className = "so-nom"; nom.textContent = j.nom
             const pts = S && joueur(j.nom) ? joueur(j.nom).points : null
             const r = document.createElement("button")
@@ -229,9 +229,10 @@
     }
     $("so-ajouter").addEventListener("click", ajouterBrouillon)
     $("so-champ").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); ajouterBrouillon() } })
-    $("so-photo-nouveau").addEventListener("click", function () { cible = "nouveau"; $("so-fichier").click() })
+    $("so-photo-nouveau").addEventListener("click", function () { cible = "nouveau"; window.ouvrirCamera($("so-fichier")) })
     $("so-fichier").addEventListener("change", function () {
-        const f = this.files && this.files[0]
+        const f = this.photoPrise || (this.files && this.files[0])
+        this.photoPrise = null
         this.value = ""
         if (!f) return
         lirePhoto(f).then(function (photo) {

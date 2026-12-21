@@ -451,10 +451,11 @@
         if (photoJoueur) { const i = document.createElement("img"); i.src = photoJoueur; i.alt = ""; b.appendChild(i); b.classList.add("a-photo") }
         else { b.classList.remove("a-photo"); b.innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>' }
     }
-    $("sl-photo").addEventListener("click", function () { $("sl-fichier").click() })
+    $("sl-photo").addEventListener("click", function () { window.ouvrirCamera($("sl-fichier")) })
     // Refaire son selfie en cours de soirée
     $("sl-fichier-salle").addEventListener("change", function () {
-        const f = this.files && this.files[0]
+        const f = this.photoPrise || (this.files && this.files[0])
+        this.photoPrise = null
         this.value = ""
         if (!f || !window.lirePhotoCarree || !moi) return
         window.lirePhotoCarree(f).then(function (ph) {
@@ -466,7 +467,8 @@
         })
     })
     $("sl-fichier").addEventListener("change", function () {
-        const f = this.files && this.files[0]
+        const f = this.photoPrise || (this.files && this.files[0])
+        this.photoPrise = null
         this.value = ""
         if (!f || !window.lirePhotoCarree) return
         window.lirePhotoCarree(f).then(function (ph) { photoJoueur = ph; ecrire("blacksup-ma-photo", ph); majPhotoJoueur(); son("trouve") })
@@ -617,9 +619,10 @@
     $("hote-fermer").addEventListener("click", fermerHoteJoue)
     $("hote-nom").addEventListener("input", function () { $("hote-creer").disabled = !this.value.trim() })
     $("hote-nom").addEventListener("keydown", function (e) { if (e.key === "Enter" && this.value.trim()) { e.preventDefault(); $("hote-creer").click() } })
-    $("hote-photo").addEventListener("click", function () { $("hote-fichier").click() })
+    $("hote-photo").addEventListener("click", function () { window.ouvrirCamera($("hote-fichier")) })
     $("hote-fichier").addEventListener("change", function () {
-        const f = this.files && this.files[0]
+        const f = this.photoPrise || (this.files && this.files[0])
+        this.photoPrise = null
         this.value = ""
         if (!f || !window.lirePhotoCarree) return
         window.lirePhotoCarree(f).then(function (ph) { photoHote = ph; majPhotoHote(); son("trouve") })
@@ -807,7 +810,7 @@
     function boutonSelfie() {
         const b = el("button", "lien-discret sl-lien", "Changer ma photo")
         b.type = "button"
-        b.addEventListener("click", function () { $("sl-fichier-salle").click() })
+        b.addEventListener("click", function () { window.ouvrirCamera($("sl-fichier-salle")) })
         return b
     }
     function rendreAttente(f, pub) {
