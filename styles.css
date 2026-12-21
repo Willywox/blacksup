@@ -2876,3 +2876,7 @@ button.za-pastille.ici { color: var(--eclat); border-color: rgba(var(--or-rvb), 
 .camera-flash-ecran { position: fixed; inset: 0; z-index: 61; background: #fff; }
 .camera-flash-ecran[hidden] { display: none; }
 .camera-galerie { background: none; border: 0; padding: 8px 12px; color: var(--texte-2); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.nf-ligne.corrigeable { cursor: pointer; font: inherit; color: inherit; text-align: left; width: 100%; }
+.nf-ligne.corrigeable.manque { opacity: .75; }
+.nf-res-corriger { margin: 6px 0 0; font-size: 13px; text-align: center; }
+.nf-nom-solo { flex: 1; min-width: 0; font-family: var(--serif); font-size: 22px; color: var(--eclat); padding: 6px 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

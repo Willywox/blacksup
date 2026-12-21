@@ -570,6 +570,14 @@
         const b = $(j.ecran).querySelector(".so-bandeau")
         if (!b) return
         let t = j.entracte ? "Entracte · aucun point en jeu" : (j.equipes ? "Mode soirée · équipes tirées au sort" : "Mode soirée · joueurs de la soirée")
+        // À deux, pas d'équipes : c'est l'un contre l'autre (ou en duo)
+        const duo = j.equipes && S.joueurs.length === 2
+        if (duo && !j.entracte) {
+            const noms = S.joueurs.map(function (x) { return x.nom })
+            t = j.id === "neuf" ? "Mode soirée · " + noms.join(" contre ") : (j.id === "zamours" ? "Mode soirée · test de compatibilité" : "Mode soirée · " + noms.join(" & ") + " en duo")
+        }
+        const tirage = b.querySelector(".so-bandeau-btn")
+        if (tirage) tirage.hidden = duo
         if (S.arbitresDuJeu && S.arbitresDuJeu.length) t += " · arbitre : " + listeNoms(S.arbitresDuJeu)
         if (S.finaleArmee && !j.entracte) t += " · FINALE ×2"
         b.querySelector(".so-bandeau-texte").textContent = t

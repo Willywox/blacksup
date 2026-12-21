@@ -43,7 +43,7 @@
             const bloc = document.createElement("div")
             bloc.className = "cm-equipe"
             bloc.innerHTML = '<div class="ligne-equipe"><span class="symbole-equipe symbole" aria-hidden="true"></span>' +
-                '<input type="text" class="saisie cm-nom-equipe" maxlength="20" autocomplete="off"></div>' +
+                '<input type="text" class="saisie cm-nom-equipe" maxlength="20" autocomplete="off"><span class="nf-nom-solo" hidden></span></div>' +
                 '<div class="puces cm-puces"></div>' +
                 '<div class="ajout-joueur"><input type="text" class="champ-joueur" maxlength="15" autocomplete="off" enterkeyhint="done" placeholder="Prénom d\'un joueur"></div>'
             const sym = bloc.querySelector(".symbole")
@@ -93,12 +93,25 @@
         return true
     }
 
+    // Une « équipe » d'un seul joueur porte simplement son prénom (pas de nom d'équipe à choisir)
+    function nomEquipe(e) {
+        const j = joueursDe(e)
+        if (j.length === 1) return j[0]
+        return ($("nf-nom-" + e) && $("nf-nom-" + e).value.trim()) || "Équipe " + (e + 1)
+    }
     function majPrep() {
         const n = nbEquipes()
-        let vides = 0
-        for (let e = 0; e < n; e++) if (!joueursDe(e).length) vides++
+        let vides = 0, solos = 0
+        for (let e = 0; e < n; e++) {
+            const j = joueursDe(e)
+            if (!j.length) vides++
+            if (j.length === 1) solos++
+            const champ = $("nf-nom-" + e), solo = champ && champ.parentNode.querySelector(".nf-nom-solo")
+            if (champ && solo) { champ.hidden = j.length === 1; solo.hidden = j.length !== 1; solo.textContent = j[0] || "" }
+        }
         $("nf-lancer").disabled = vides > 0
         if (vides) aide("Il faut au moins un joueur dans chaque équipe.", false)
+        else if (solos === n) aide((n === 2 ? nomEquipe(0) + " contre " + nomEquipe(1) : n + " joueurs, chacun pour soi") + " · " + nbRounds() + " rounds : chacun joue " + nbRounds() + " questions.", false)
         else aide(n + " équipes · " + nbRounds() + " rounds : chaque équipe joue " + nbRounds() + " questions.", false)
     }
 
@@ -124,7 +137,7 @@
     function lancer() {
         const n = nbEquipes()
         const equipes = []
-        for (let e = 0; e < n; e++) equipes.push({ nom: $("nf-nom-" + e).value.trim() || "Équipe " + (e + 1), joueurs: joueursDe(e) })
+        for (let e = 0; e < n; e++) equipes.push({ nom: nomEquipe(e), joueurs: joueursDe(e) })
         if (equipes.some(function (q) { return !q.joueurs.length })) return
         sauver()
         const ordre = []
@@ -427,19 +440,43 @@
         q.points += c.total
         q.trouvees += c.nb
         q.bombes += c.bombes
-        const detail = []
-        detail.push(c.nb + (c.nb > 1 ? " bonnes réponses" : " bonne réponse") + " (" + c.base + (c.base > 1 ? " pts)" : " pt)"))
-        if (nf.joker === "double") detail.push("joker Compte double : ×2")
-        if (nf.joker === "plus2") detail.push("joker +2 : +" + (2 * c.nb))
-        if (c.bombes) detail.push(c.bombes + (c.bombes > 1 ? " bombes : −" : " bombe : −") + (MALUS_BOMBE * c.bombes))
+        nf.applique = c
         const titre = raison === "toutes" ? "Les 9 !" : (raison === "temps" ? "Temps écoulé" : "Tour terminé")
-        nf.resultat = { titre: titre, total: c.total, detail: detail.join(" · "), raison: raison }
+        nf.resultat = { titre: titre, total: c.total, detail: detailDe(c), raison: raison }
         if (raison === "temps") son("temps-ecoule")
         majJeu()
         setTimeout(afficherResultat, 600)
     }
 
-    function afficherResultat() {
+    function detailDe(c) {
+        const detail = []
+        detail.push(c.nb + (c.nb > 1 ? " bonnes réponses" : " bonne réponse") + " (" + c.base + (c.base > 1 ? " pts)" : " pt)"))
+        if (nf.joker === "double") detail.push("joker Compte double : ×2")
+        if (nf.joker === "plus2") detail.push("joker +2 : +" + (2 * c.nb))
+        if (c.bombes) detail.push(c.bombes + (c.bombes > 1 ? " bombes : −" : " bombe : −") + (MALUS_BOMBE * c.bombes))
+        return detail.join(" · ")
+    }
+
+    // Après le chrono, l'arbitre peut encore corriger une erreur : valider un oubli, annuler une réponse validée par erreur
+    function corriger(type, i) {
+        if (!nf || !nf.resultat || !nf.applique || !ecranActif("ecran-nf-resultat")) return
+        const liste = type === "bombe" ? nf.dites : nf.trouve
+        if (i < 0 || i >= liste.length) return
+        liste[i] = !liste[i]
+        const q = joueuse(), avant = nf.applique, c = calcul()
+        q.points += c.total - avant.total
+        q.trouvees += c.nb - avant.nb
+        q.bombes += c.bombes - avant.bombes
+        nf.applique = c
+        nf.resultat.total = c.total
+        nf.resultat.detail = detailDe(c)
+        nf.resultat.corrige = true
+        if (liste[i]) son(type === "bombe" ? "erreur" : "trouve"); else son("clic")
+        afficherResultat(true)
+        if (typeof diffuserJeu === "function") diffuserJeu()
+    }
+
+    function afficherResultat(correction) {
         if (!nf || !enJeuNF) return
         const e = indiceJoueuse()
         const r = nf.resultat
@@ -454,18 +491,24 @@
         $("nf-res-q").textContent = nf.q.q
         const l = $("nf-res-liste")
         l.textContent = ""
-        nf.q.reponses.forEach(function (x, i) {
-            const d = pastille(x.texte, "+" + x.points, false)
-            d.className = "nf-ligne" + (nf.trouve[i] ? " ok" : " manque")
+        const peut = arbitreIci()
+        const ligne = function (texte, pts, ok, type, i) {
+            const d = document.createElement(peut ? "button" : "div")
+            if (peut) { d.type = "button"; d.addEventListener("click", function () { corriger(type, i) }); d.setAttribute("aria-pressed", ok ? "true" : "false") }
+            d.className = "nf-ligne" + (type === "bombe" ? " bombe" : "") + (ok ? " ok" : " manque") + (peut ? " corrigeable" : "")
+            const t = document.createElement("span"); t.className = "nf-ligne-texte"; t.textContent = texte
+            const p = document.createElement("span"); p.className = "nf-ligne-points"; p.textContent = pts
+            d.appendChild(t); d.appendChild(p)
             l.appendChild(d)
-        })
-        nf.q.bombes.forEach(function (t, i) {
-            const d = pastille("💣 " + t, "−" + MALUS_BOMBE, true)
-            d.className = "nf-ligne bombe" + (nf.dites[i] ? " ok" : " manque")
-            l.appendChild(d)
-        })
+        }
+        nf.q.reponses.forEach(function (x, i) { ligne(x.texte, "+" + x.points, nf.trouve[i], "reponse", i) })
+        nf.q.bombes.forEach(function (t, i) { ligne("💣 " + t, "−" + MALUS_BOMBE, nf.dites[i], "bombe", i) })
+        $("nf-res-corriger").textContent = peut
+            ? (r.corrige ? "Score corrigé. Touchez une réponse pour la valider ou l'annuler." : "Une erreur de l'arbitre ? Touchez une réponse pour la valider ou l'annuler.")
+            : (r.corrige ? "Score corrigé par l'arbitre." : "L'arbitre peut encore corriger depuis ses téléphones.")
         rendreScores($("nf-res-scores"))
         $("nf-suivant").textContent = nf.position === nf.ordre.length - 1 ? "Voir le classement final" : "Question suivante"
+        if (correction) return
         if (r.raison === "toutes") confettis()
         afficher("ecran-nf-resultat")
     }
@@ -529,7 +572,7 @@
             const phase = { "ecran-nf-tour": "tour", "ecran-nf-passage": "tour", "ecran-nf-jeu": "jeu", "ecran-nf-resultat": "resultat", "ecran-nf-fin": "fin" }[ecran] || "preparation"
             if (phase === "preparation" || !nf) {
                 const eq = []
-                for (let e = 0; e < nbEquipes(); e++) eq.push({ nom: $("nf-nom-" + e).value, noms: joueursDe(e), signe: SYMBOLES[e].signe, couleur: SYMBOLES[e].couleur })
+                for (let e = 0; e < nbEquipes(); e++) eq.push({ nom: nomEquipe(e), noms: joueursDe(e), signe: SYMBOLES[e].signe, couleur: SYMBOLES[e].couleur })
                 return { public: { phase: "preparation", equipes: eq } }
             }
             const pos = Math.min(nf.position, nf.ordre.length - 1)
@@ -583,6 +626,11 @@
                 return
             }
             if (deArbitre && ecranActif("ecran-nf-passage") && a === "go") { cliquerPour("nf-passage-ok"); return }
+            if (deArbitre && ecranActif("ecran-nf-resultat")) {
+                const m = a.split(":")
+                if (m[0] === "corriger" && (m[1] === "reponse" || m[1] === "bombe")) corriger(m[1], parseInt(m[2], 10))
+                return
+            }
             if (deArbitre && ecranActif("ecran-nf-jeu") && !nf.fini) {
                 const m = a.split(":")
                 if (m[0] === "valider") valider(parseInt(m[1], 10), m[2] === "1")

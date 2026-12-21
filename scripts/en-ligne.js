@@ -969,13 +969,21 @@
             const c = el("div", "sl-equipe")
             c.appendChild(el("span", "sl-symbole " + (mienne.couleur || ""), mienne.signe || ""))
             const t = el("div")
-            t.appendChild(el("p", "sl-etiquette", "Ton équipe"))
             const avec = mienne.noms.filter(function (n) { return !estMoi(n) })
+            if (!avec.length && mienne.noms.length === 1) {
+                // Seul dans son camp (à deux par exemple) : pas d'équipe, juste ses adversaires
+                const autres = j.equipes.filter(function (e) { return e !== mienne }).map(function (e) { return e.nom })
+                t.appendChild(el("p", "sl-etiquette", "Toi"))
+                t.appendChild(el("p", "sl-equipe-nom", autres.length ? "Contre " + listeNoms(autres) : mienne.nom))
+                c.appendChild(t); f.appendChild(c)
+            } else {
+            t.appendChild(el("p", "sl-etiquette", "Ton équipe"))
             // Un nom d'équipe fait de prénoms (« Nadia & Wil ») ne se répète pas
             const nomPrenoms = mienne.noms.every(function (n) { return mienne.nom.indexOf(n) !== -1 })
             t.appendChild(el("p", "sl-equipe-nom", nomPrenoms ? (avec.length ? "Avec " + listeNoms(avec) : mienne.nom) : mienne.nom + (avec.length ? " · avec " + listeNoms(avec) : "")))
             c.appendChild(t)
             f.appendChild(c)
+            }
         } else if (j.equipes && j.equipes.length && j.phase === "preparation") {
             f.appendChild(carteInfo("", "Les équipes se forment…", "Tu n'es pas encore dans une équipe."))
         }
@@ -1567,8 +1575,26 @@
             f.appendChild(c)
             if (j.question) f.appendChild(el("p", "nf-q petit", j.question.q))
             const l = el("div", "nf-liste")
-            ;(j.resultat.reponses || []).forEach(function (r) { l.appendChild(ligneNeuf(r.texte, "+" + r.points, r.ok ? "ok" : "manque")) })
-            ;(j.resultat.bombes || []).forEach(function (b) { l.appendChild(ligneNeuf("💣 " + b.texte, "−5", "bombe " + (b.ok ? "ok" : "manque"))) })
+            if (role === "arbitre") {
+                // L'arbitre peut encore corriger : valider un oubli ou annuler une erreur
+                const corr = function (texte, pts, ok, type, i) {
+                    const b = el("button", "nf-ligne corrigeable" + (type === "bombe" ? " bombe" : "") + (ok ? " ok" : " manque"), ""); b.type = "button"
+                    b.appendChild(el("span", "nf-ligne-texte", texte))
+                    b.appendChild(el("span", "nf-ligne-points", pts))
+                    b.addEventListener("click", function () {
+                        b.classList.toggle("ok"); b.classList.toggle("manque")
+                        son("clic")
+                        envoyer("action", { action: "corriger:" + type + ":" + i, etape: j.etape }).catch(function () { derniereCle = ""; rendre() })
+                    })
+                    l.appendChild(b)
+                }
+                ;(j.resultat.reponses || []).forEach(function (r, i) { corr(r.texte, "+" + r.points, r.ok, "reponse", i) })
+                ;(j.resultat.bombes || []).forEach(function (x, i) { corr("💣 " + x.texte, "−5", x.ok, "bombe", i) })
+                f.appendChild(el("p", "sl-etiquette", "Une erreur ? Touchez une réponse pour la corriger"))
+            } else {
+                ;(j.resultat.reponses || []).forEach(function (r) { l.appendChild(ligneNeuf(r.texte, "+" + r.points, r.ok ? "ok" : "manque")) })
+                ;(j.resultat.bombes || []).forEach(function (b) { l.appendChild(ligneNeuf("💣 " + b.texte, "−5", "bombe " + (b.ok ? "ok" : "manque"))) })
+            }
             f.appendChild(l)
         }
         if (j.phase === "fin" && j.fin) f.appendChild(carteInfo("Fin de partie", j.fin.titre, j.fin.detail))
