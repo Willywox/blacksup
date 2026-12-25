@@ -54,11 +54,11 @@
     // Quel jeu correspond à un écran ?
     const PREFIXES = [
         ["ecran-inf-", "infiltre"], ["ecran-dx-", "dieux"], ["ecran-my-", "mytho"], ["ecran-su-", "songs-up"],
-        ["ecran-pm-", "passe-mot"], ["ecran-cm-", "crea-mime"], ["ecran-qdn-", "qui-de-nous"], ["ecran-nf-", "neuf"], ["ecran-za-", "zamours"]
+        ["ecran-pm-", "passe-mot"], ["ecran-cm-", "crea-mime"], ["ecran-qdn-", "qui-de-nous"], ["ecran-nf-", "neuf"], ["ecran-za-", "zamours"], ["ecran-sd-", "sondage"]
     ]
     const ECRANS_BU = ["ecran-parametres", "ecran-intro", "ecran-tour", "ecran-verif", "ecran-score", "ecran-regles"]
     const NOMS_JEUX = { "blacksup": "Black's Up", "passe-mot": "Passe-Mot", "infiltre": "L'Infiltré", "crea-mime": "Créa'Mime",
-        "dieux": "Les Dieux", "songs-up": "Songs Up", "mytho": "Le Mytho", "qui-de-nous": "Qui de nous ?", "neuf": "Les 9", "zamours": "Les Z'amours" }
+        "dieux": "Les Dieux", "songs-up": "Songs Up", "mytho": "Le Mytho", "qui-de-nous": "Qui de nous ?", "neuf": "Les 9", "zamours": "Les Z'amours", "sondage": "100 personnes ont dit" }
     function jeuDe(ecran) {
         if (ECRANS_BU.indexOf(ecran) !== -1) return "blacksup"
         for (let i = 0; i < PREFIXES.length; i++) if (ecran.indexOf(PREFIXES[i][0]) === 0) return PREFIXES[i][1]
@@ -788,7 +788,7 @@
         const tourBU = jeu.id === "blacksup" && jeu.phase === "tour" && vue.prive && vue.prive.mots
         const tourNeuf = jeu.id === "neuf" && jeu.phase === "jeu" && !!document.getElementById("nf-tel-grille")
         // Les Z'amours : on ne reconstruit pas l'écran pendant qu'on écrit sa réponse libre
-        const saisieZA = jeu.id === "zamours" && jeu.phase === "question" && !!document.getElementById("za-tel-libre")
+        const saisieZA = (jeu.id === "zamours" && jeu.phase === "question" && !!document.getElementById("za-tel-libre")) || (jeu.id === "sondage" && !!document.getElementById("sd-tel-saisie"))
         const avecChamps = pub.vue === "vote" || (pub.vue === "jeu" && (tourBU || tourNeuf || saisieZA || peutVoter || voteMytho || voteQdn || (jeu.id === "crea-mime" && jeu.phase === "ecriture" && (jeu.parallele ? (jeu.ecritures || []).some(function (x) { return !x.pret && x.auteurs.some(estMoi) }) : (jeu.auteurs || []).some(estMoi))) || (jeu.id === "infiltre" && jeu.phase === "white" && vue.prive && vue.prive.deviner)))
         if (avecChamps && cle === derniereCle) { majChampsPartages(); return }
         derniereCle = cle
@@ -1663,6 +1663,181 @@
         envoyer(type, donnees).catch(function () { delete envoisZA[cle]; derniereCle = ""; rendre() })
         derniereCle = ""
         rendre()
+    }
+    // ---------- 100 personnes ont dit ----------
+    const envoisSD = {}
+    function envoyerSD(j, a, extra) {
+        const k = j.etape + "|" + a
+        if (envoisSD[k]) return
+        envoisSD[k] = true
+        son("clic")
+        envoyer("sd", Object.assign({ a: a, etape: j.etape }, extra || {})).catch(function () { delete envoisSD[k]; derniereCle = ""; rendre() })
+        derniereCle = ""; rendre()
+    }
+    function tableauSD(liste) {
+        const ol = el("ol", "sd-tableau petit")
+        ;(liste || []).forEach(function (r, i) {
+            const li = el("li", "sd-case" + (r ? (r.trouve === false ? " devoile" : " revele") : ""))
+            li.appendChild(el("span", "sd-case-rang", String(i + 1)))
+            li.appendChild(el("span", "sd-case-texte", r ? r.texte : ""))
+            li.appendChild(el("span", "sd-case-points", r ? String(r.points) : ""))
+            ol.appendChild(li)
+        })
+        return ol
+    }
+    function saisieSD(f, j, a, libelle, extra) {
+        if (envoisSD[j.etape + "|" + a]) { f.appendChild(carteInfo("", "Réponse envoyée…", null)); return }
+        const z = el("div", "sd-saisie"); z.id = "sd-tel-saisie"
+        z.appendChild(el("p", "sd-saisie-libelle", libelle))
+        const ligne = el("div", "sd-saisie-ligne")
+        const champ = el("input", "saisie"); champ.type = "text"; champ.maxLength = 60; champ.autocomplete = "off"; champ.placeholder = "Tape la réponse"; champ.setAttribute("enterkeyhint", "send"); champ.setAttribute("aria-label", "Réponse")
+        const b = el("button", "btn btn-or", "Valider"); b.type = "button"
+        const go = function () { const t = champ.value.trim(); if (!t) { champ.focus(); return } envoyerSD(j, a, Object.assign({ texte: t }, extra || {})) }
+        b.addEventListener("click", go)
+        champ.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); go() } })
+        ligne.appendChild(champ); ligne.appendChild(b)
+        z.appendChild(ligne)
+        f.appendChild(z)
+        setTimeout(function () { try { champ.focus({ preventScroll: true }) } catch (e) { } }, 80)
+    }
+    RENDUS["sondage"] = function (f, j) {
+        const monE = (j.equipes || []).findIndex(function (e) { return (e.noms || []).some(estMoi) })
+        const nomE = function (e) { const q = j.equipes[e]; return q ? q.signe + " " + q.nom : "" }
+        if (j.phase === "preparation") return
+        if (j.manche && j.phase !== "finale" && j.phase !== "fin") f.appendChild(el("p", "sl-etiquette", "Manche " + j.manche.num + " / " + j.manche.total + (j.manche.multi > 1 ? " · points ×" + j.manche.multi : "")))
+        if (j.question && j.phase !== "manche") {
+            const c = el("div", "sd-carte-q")
+            c.appendChild(el("p", "sd-cent", "On a demandé à 100 personnes :"))
+            c.appendChild(el("p", "sd-q", j.question))
+            f.appendChild(c)
+        }
+        if (j.phase === "manche") {
+            f.appendChild(carteInfo("Face-à-face", j.duel.joueurs.join(" contre "), j.duel.joueurs.some(estMoi) ? "C'est toi ! Prépare ton doigt : le premier qui buzze répond." : "La question arrive…"))
+        }
+        if (j.phase === "duel") {
+            const d = j.duel
+            const moiDuel = d.joueurs.findIndex(estMoi)
+            if (d.buzz === -1) {
+                if (moiDuel >= 0) {
+                    if (envoisSD[j.etape + "|buzz"]) f.appendChild(carteInfo("", "Buzz envoyé…", null))
+                    else {
+                        const b = el("button", "sd-buzz-btn grand " + (j.equipes[moiDuel] ? j.equipes[moiDuel].couleur : ""), ""); b.type = "button"
+                        b.appendChild(el("span", "sd-buzz-mot", "BUZZ"))
+                        b.addEventListener("pointerdown", function (ev) { ev.preventDefault(); if (typeof Sons !== "undefined" && Sons.buzzer) Sons.buzzer(); envoyerSD(j, "buzz") })
+                        f.appendChild(b)
+                    }
+                } else f.appendChild(carteInfo("Face-à-face", d.joueurs.join(" contre "), "Le premier qui buzze répond."))
+            } else {
+                ;(d.essais || []).forEach(function (x) { f.appendChild(el("p", "sd-retour " + (x.idx >= 0 ? "ok" : "non"), x.nom + " : « " + x.texte + " » " + (x.idx >= 0 ? "✓ n°" + (x.idx + 1) : "✕"))) })
+                const parle = d.joueurs[d.tour]
+                if (estMoi(parle)) saisieSD(f, j, "rep", "À toi de répondre !")
+                else f.appendChild(carteInfo("", parle + " répond…", null))
+            }
+        }
+        if (j.phase === "choix") {
+            if (monE === j.main) {
+                f.appendChild(carteInfo("Vous avez la main", "On joue ou on passe ?", "Si vous passez, l'autre équipe joue et vous pourrez voler la banque."))
+                const r = el("div", "pile")
+                const b1 = el("button", "btn btn-or", "On joue"); b1.type = "button"; b1.addEventListener("click", function () { envoyerSD(j, "choix", { v: "jouer" }) })
+                const b2 = el("button", "btn btn-contour", "On passe"); b2.type = "button"; b2.addEventListener("click", function () { envoyerSD(j, "choix", { v: "passer" }) })
+                if (envoisSD[j.etape + "|choix"]) r.appendChild(el("p", "sl-detail", "Choix envoyé…")); else { r.appendChild(b1); r.appendChild(b2) }
+                f.appendChild(r)
+            } else f.appendChild(carteInfo("", nomE(j.main) + " a la main", "Ils choisissent de jouer ou de passer…"))
+        }
+        if (j.phase === "plateau" || j.phase === "vol") {
+            const vol = j.phase === "vol"
+            const eq = vol ? 1 - j.main : j.main
+            const x = el("p", "sd-erreurs")
+            for (let i = 0; i < 3; i++) x.appendChild(el("span", "sd-croix" + (i < j.erreurs ? " pleine" : ""), "✕"))
+            const barre = el("div", "sd-barre")
+            barre.appendChild(el("p", "etiquette", (vol ? "Vol : " : "") + nomE(eq)))
+            barre.appendChild(x)
+            f.appendChild(barre)
+        }
+        if (j.tableau && j.phase !== "manche") f.appendChild(tableauSD(j.tableau))
+        if (j.phase === "plateau" || j.phase === "vol") {
+            const vol = j.phase === "vol"
+            const eq = vol ? 1 - j.main : j.main
+            f.appendChild(el("p", "sd-banque-ligne", "Banque : " + j.banque + (j.manche.multi > 1 ? " × " + j.manche.multi : "")))
+            if (j.retour) f.appendChild(el("p", "sd-retour " + j.retour.type, j.retour.texte))
+            if (monE === eq) saisieSD(f, j, "rep", vol ? "Vol ! Concertez-vous : une seule réponse" : (estMoi(j.parole) ? "À toi de répondre !" : "À " + j.parole + " de répondre (tu peux aider)"))
+            else f.appendChild(carteInfo("", vol ? nomE(eq) + " tente le vol…" : nomE(eq) + " répond", vol ? null : "À " + j.parole + " de répondre."))
+        }
+        if (j.phase === "resultat" && j.resultat) {
+            const r = j.resultat
+            const c = carteInfo(nomE(r.equipe), r.titre, "+" + r.gain + " points")
+            c.appendChild(el("p", "sl-detail", r.detail))
+            f.appendChild(c)
+            // Réponses refusées : l'équipe adverse peut les valider (le tableau est maintenant visible)
+            if (j.refus && j.refus.length) {
+                const box = el("div", "sd-refus-bloc")
+                box.appendChild(el("p", "etiquette", "Réponses refusées"))
+                const ul = el("ul", "sd-refus-liste")
+                j.refus.forEach(function (x, k) {
+                    const li = el("li", "sd-refus" + (x.corrige >= 0 ? " corrige" : ""))
+                    const rep = x.corrige >= 0 ? (j.tableau[x.corrige] || {}) : null
+                    li.appendChild(el("p", "sd-refus-texte", nomE(x.equipe).split(" ")[0] + " « " + x.texte + " » " + (rep ? "→ " + rep.texte + " ✓" : "✕")))
+                    if (monE === 1 - x.equipe) {
+                        if (x.corrige >= 0) {
+                            const b = el("button", "sd-refus-btn", "Annuler"); b.type = "button"
+                            b.addEventListener("click", function () { envoyerSD(j, "corriger", { k: k, i: -1 }) })
+                            li.appendChild(b)
+                        } else if ((j.reponsesRestantes || []).length) {
+                            const ch = el("div", "sd-refus-choix")
+                            ch.appendChild(el("p", "sd-refus-aide", "C'était au tableau ? Touchez la bonne réponse :"))
+                            j.reponsesRestantes.forEach(function (o) {
+                                const b = el("button", "sig-puce", o.texte + " (" + o.points + ")"); b.type = "button"
+                                b.addEventListener("click", function () { envoyerSD(j, "corriger", { k: k, i: o.i }) })
+                                ch.appendChild(b)
+                            })
+                            li.appendChild(ch)
+                        }
+                    }
+                    ul.appendChild(li)
+                })
+                box.appendChild(ul)
+                f.appendChild(box)
+            }
+        }
+        if (j.phase === "finale" && j.finale) {
+            const fi = j.finale
+            const moiFin = estMoi(fi.joueur)
+            f.appendChild(carteInfo("La finale · " + nomE(fi.equipe), fi.joueur + (fi.passage ? " (2e passage)" : ""), "Total : " + fi.total + " / " + fi.objectif))
+            if (!fi.enCours && !fi.bilan) {
+                if (moiFin) {
+                    f.appendChild(el("p", "consigne", fi.passage ? "Mêmes questions, 25 secondes. Si ta réponse est déjà prise : « Déjà dit ! »" : "5 questions, 20 secondes. « Passer » si tu sèches."))
+                    const b = el("button", "btn btn-or btn-grand", "Lancer le chrono"); b.type = "button"
+                    b.addEventListener("click", function () { envoyerSD(j, "go") })
+                    if (!envoisSD[j.etape + "|go"]) f.appendChild(b)
+                } else f.appendChild(carteInfo("", fi.joueur + " se prépare…", fi.passage ? "Chut ! Ne lui souffle pas les réponses." : null))
+            }
+            if (fi.enCours) {
+                f.appendChild(chrono(fi.finServeur || 0, ""))
+                const pts = el("div", "sd-points")
+                ;(fi.faites || []).forEach(function (v, i) { pts.appendChild(el("span", "sd-point" + (i === fi.qi ? " actuel" : "") + (v > 0 ? " ok" : (v < 0 ? " rate" : "")))) })
+                f.appendChild(pts)
+                const c = el("div", "sd-carte-q"); c.appendChild(el("p", "sd-q", (fi.qi + 1) + "/5 · " + fi.question)); f.appendChild(c)
+                if (moiFin) {
+                    if (fi.retour) f.appendChild(el("p", "sd-retour neutre", fi.retour))
+                    saisieSD(f, j, "rep", "Vite !")
+                    const p = el("button", "btn btn-contour", "Passer"); p.type = "button"
+                    p.addEventListener("click", function () { envoyerSD(j, "passer") })
+                    if (!envoisSD[j.etape + "|passer"] && !envoisSD[j.etape + "|rep"]) f.appendChild(p)
+                } else f.appendChild(carteInfo("", fi.joueur + " répond…", null))
+            }
+            if (fi.bilan && fi.liste) {
+                const ul = el("ul", "sd-fin-liste")
+                fi.liste.forEach(function (x) {
+                    const li = el("li", "")
+                    li.appendChild(el("p", "sd-fin-ligne-q", x.q))
+                    x.r.forEach(function (r) { li.appendChild(el("p", "sd-fin-ligne-r" + (r && r.ok ? " ok" : ""), (r && r.texte ? r.texte : "—") + "  ·  " + (r ? r.points : 0))) })
+                    ul.appendChild(li)
+                })
+                f.appendChild(ul)
+            }
+        }
+        if (j.phase === "fin" && j.fin) f.appendChild(carteInfo("Fin de partie", j.fin.titre, j.fin.detail))
+        if (j.scores && j.scores.length) f.appendChild(scores(j.scores, j.phase === "fin" ? "Score final" : "Les scores"))
     }
     RENDUS["zamours"] = function (f, j) {
         const i = monDuoZA(j)

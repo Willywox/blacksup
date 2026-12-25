@@ -18,6 +18,7 @@
         { jeu: "Infiltré", ancre: "inf-fin-mots", elements: function () { return [texteDe("inf-fin-mots")] } },
         { jeu: "Qui de nous", ancre: "qdn-carte", elements: function () { return [texteDe("qdn-question")] } },
         { jeu: "Mytho", ancre: "my-recit-theme", elements: function () { return [texteDe("my-recit-theme")] } },
+        { jeu: "100 personnes ont dit", ancre: "sd-res-q", elements: function () { return [texteDe("sd-res-q")] } },
         { jeu: "Les Z'amours", ancre: "za-rev-q", elements: function () { return [texteDe("za-rev-q")] } },
         { jeu: "Les 9", ancre: "nf-res-q", elements: function () {
             const q = texteDe("nf-res-q")

@@ -24,34 +24,36 @@
             if (apparence) document.documentElement.setAttribute("data-theme", apparence)
         } catch (e) {}
     </script>
-    <link rel="stylesheet" href="styles.css?v=59">
-    <script src="scripts/animations.js?v=59" defer></script>
-    <script src="scripts/app.js?v=59" defer></script>
-    <script src="scripts/sons.js?v=59" defer></script>
-    <script src="scripts/mots.js?v=59" defer></script>
-    <script src="scripts/mots-adultes.js?v=59" defer></script>
-    <script src="scripts/jeu.js?v=59" defer></script>
-    <script src="scripts/outils-joueurs.js?v=59" defer></script>
-    <script src="scripts/passe-mot.js?v=59" defer></script>
-    <script src="scripts/infiltre-paires.js?v=59" defer></script>
-    <script src="scripts/infiltre.js?v=59" defer></script>
-    <script src="scripts/crea-mime.js?v=59" defer></script>
-    <script src="scripts/dieux.js?v=59" defer></script>
-    <script src="scripts/songs.js?v=59" defer></script>
-    <script src="scripts/songs-up.js?v=59" defer></script>
-    <script src="scripts/qui-mytho-contenus.js?v=59" defer></script>
-    <script src="scripts/qui-de-nous.js?v=59" defer></script>
-    <script src="scripts/mytho.js?v=59" defer></script>
-    <script src="scripts/neuf-questions.js?v=59" defer></script>
-    <script src="scripts/neuf.js?v=59" defer></script>
-    <script src="scripts/zamours-questions.js?v=59" defer></script>
-    <script src="scripts/camera.js?v=59" defer></script>
-    <script src="scripts/signaler.js?v=59" defer></script>
-    <script src="scripts/zamours.js?v=59" defer></script>
-    <script src="scripts/soiree.js?v=59" defer></script>
-    <script src="scripts/en-ligne.js?v=59" defer></script>
-    <script src="scripts/apparence.js?v=59" defer></script>
-    <script src="scripts/adulte.js?v=59" defer></script>
+    <link rel="stylesheet" href="styles.css?v=61">
+    <script src="scripts/animations.js?v=61" defer></script>
+    <script src="scripts/app.js?v=61" defer></script>
+    <script src="scripts/sons.js?v=61" defer></script>
+    <script src="scripts/mots.js?v=61" defer></script>
+    <script src="scripts/mots-adultes.js?v=61" defer></script>
+    <script src="scripts/jeu.js?v=61" defer></script>
+    <script src="scripts/outils-joueurs.js?v=61" defer></script>
+    <script src="scripts/passe-mot.js?v=61" defer></script>
+    <script src="scripts/infiltre-paires.js?v=61" defer></script>
+    <script src="scripts/infiltre.js?v=61" defer></script>
+    <script src="scripts/crea-mime.js?v=61" defer></script>
+    <script src="scripts/dieux.js?v=61" defer></script>
+    <script src="scripts/songs.js?v=61" defer></script>
+    <script src="scripts/songs-up.js?v=61" defer></script>
+    <script src="scripts/qui-mytho-contenus.js?v=61" defer></script>
+    <script src="scripts/qui-de-nous.js?v=61" defer></script>
+    <script src="scripts/mytho.js?v=61" defer></script>
+    <script src="scripts/neuf-questions.js?v=61" defer></script>
+    <script src="scripts/neuf.js?v=61" defer></script>
+    <script src="scripts/zamours-questions.js?v=61" defer></script>
+    <script src="scripts/sondage-questions.js?v=61" defer></script>
+    <script src="scripts/sondage.js?v=61" defer></script>
+    <script src="scripts/camera.js?v=61" defer></script>
+    <script src="scripts/signaler.js?v=61" defer></script>
+    <script src="scripts/zamours.js?v=61" defer></script>
+    <script src="scripts/soiree.js?v=61" defer></script>
+    <script src="scripts/en-ligne.js?v=61" defer></script>
+    <script src="scripts/apparence.js?v=61" defer></script>
+    <script src="scripts/adulte.js?v=61" defer></script>
 </head>
 <body>
     <main class="app">
@@ -232,6 +234,18 @@
                         <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
                     </a>
                     <a href="#zamours-regles" class="carte-jeu-regles">Les règles</a>
+                </article>
+                <article class="carte-jeu">
+                    <a href="#sondage" class="carte-jeu-principal">
+                        <span class="icone-jeu" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="3.4" rx="1"></rect><rect x="3.5" y="10.3" width="13" height="3.4" rx="1"></rect><rect x="3.5" y="16.6" width="9" height="3.4" rx="1"></rect><path d="M19 15.5v5M16.5 18h5"></path></svg></span>
+                        <span class="textes-jeu">
+                            <span class="nom-jeu">100 personnes ont dit</span>
+                            <span class="desc-jeu">On a posé la question à 100 personnes : trouvez leurs réponses. Buzzer, 3 erreurs, vol de banque et finale à 200 points.</span>
+                            <span class="meta-jeu">2 équipes · dès 2 joueurs</span>
+                        </span>
+                        <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                    </a>
+                    <a href="#sondage-regles" class="carte-jeu-regles">Les règles</a>
                 </article>
             </div>
 
@@ -1939,6 +1953,197 @@
             <div class="pousse"></div>
             <div class="pile">
                 <button id="nf-rejouer" class="btn btn-or" type="button">Rejouer</button>
+                <a href="#" class="btn btn-contour">Retour à l'accueil</a>
+            </div>
+        </section>
+
+        <!-- ===================== 100 PERSONNES ONT DIT ===================== -->
+        <section id="ecran-sd-regles" class="ecran" style="gap: 22px">
+            <div class="barre-haut">
+                <a href="#" class="btn-rond" aria-label="Retour à l'accueil">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+                </a>
+                <p class="surtitre">100 personnes ont dit</p>
+                <div class="vide"></div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px">
+                <h1 class="titre">On a demandé<br><em>à 100 personnes…</em></h1>
+                <p class="texte-doux">«&#160;Une excuse quand on ne répond pas aux messages&#160;». Trouvez ce que les gens ont répondu le plus&#160;: plus une réponse est populaire, plus elle rapporte.</p>
+            </div>
+            <div class="liste-regles">
+                <article class="regle"><p class="chiffre">I</p><div><h2>Le face-à-face</h2><p>Un joueur de chaque équipe, la question s'affiche&#160;: le premier qui buzze répond. La meilleure réponse donne la main à son équipe, qui choisit de <b>jouer</b> ou de <b>passer</b>.</p></div></article>
+                <article class="regle"><p class="chiffre">II</p><div><h2>Trois erreurs</h2><p>L'équipe qui a la main répond chacun son tour. Chaque bonne réponse remplit la banque. À la <b>3<sup>e</sup> erreur</b>, elle perd la main.</p></div></article>
+                <article class="regle"><p class="chiffre">III</p><div><h2>Le vol</h2><p>L'autre équipe se concerte et donne <b>une seule réponse</b>. Si elle est au tableau, elle rafle toute la banque. Sinon, la banque reste à l'équipe qui jouait.</p></div></article>
+                <article class="regle"><p class="chiffre">IV</p><div><h2>Points doubles, puis triples</h2><p>Les dernières manches rapportent ×2 puis ×3&#160;: rien n'est joué avant la fin.</p></div></article>
+                <article class="regle"><p class="chiffre">V</p><div><h2>La finale</h2><p>L'équipe gagnante envoie deux joueurs&#160;: 5 questions en 20 secondes, puis les mêmes en 25 secondes, sans redire la même réponse. Objectif&#160;: <b>200 points</b>.</p></div></article>
+                <article class="regle"><p class="chiffre">VI</p><div><h2>On tape ses réponses</h2><p>Le jeu les reconnaît tout seul (accents, pluriels, petites fautes). À la fin de la manche, tout le tableau est dévoilé&#160;: si le jeu a refusé une réponse qui y était, l'équipe adverse peut la <b>valider</b> et les points sont rendus.</p></div></article>
+            </div>
+            <a href="#sondage" class="btn btn-or">Compris, on joue</a>
+        </section>
+
+        <section id="ecran-sd-config" class="ecran">
+            <div class="barre-haut">
+                <a href="#" class="btn-rond" aria-label="Retour à l'accueil">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+                </a>
+                <p class="surtitre">100 personnes ont dit</p>
+                <div class="vide"></div>
+            </div>
+            <h1 class="titre">Les deux équipes</h1>
+            <fieldset class="champ groupe">
+                <legend class="etiquette">Les équipes</legend>
+                <div class="cm-equipes nf-equipes" id="sd-equipes"></div>
+                <p class="aide-champ" id="sd-aide"></p>
+            </fieldset>
+            <fieldset class="champ groupe">
+                <legend class="etiquette">Nombre de manches</legend>
+                <div class="choix c2">
+                    <input type="radio" name="sd-manches" value="4" id="sd-manches4" checked><label for="sd-manches4">4 (×1 ×1 ×2 ×3)</label>
+                    <input type="radio" name="sd-manches" value="6" id="sd-manches6"><label for="sd-manches6">6</label>
+                </div>
+            </fieldset>
+            <fieldset class="champ groupe">
+                <legend class="etiquette">La finale à 200 points</legend>
+                <div class="choix c2">
+                    <input type="radio" name="sd-finale" value="oui" id="sd-finale-oui" checked><label for="sd-finale-oui">Oui</label>
+                    <input type="radio" name="sd-finale" value="non" id="sd-finale-non"><label for="sd-finale-non">Non</label>
+                </div>
+            </fieldset>
+            <a href="#sondage-regles" class="lien-discret">Revoir les règles</a>
+            <div class="pousse"></div>
+            <button id="sd-lancer" class="btn btn-or" type="button" data-son="lancer">Lancer la partie</button>
+        </section>
+
+        <section id="ecran-sd-manche" class="ecran centre" style="gap: 18px">
+            <p class="surtitre" id="sd-manche-num">Manche 1</p>
+            <div class="pousse"></div>
+            <div class="pile-centre" style="gap: 10px">
+                <p class="sd-multi" id="sd-manche-multi">Points simples</p>
+                <p class="etiquette">Face-à-face</p>
+                <p class="sd-duel" id="sd-manche-duel"></p>
+                <p class="consigne" id="sd-manche-consigne"></p>
+            </div>
+            <ol class="classement" id="sd-manche-scores" aria-label="Scores"></ol>
+            <div class="pousse"></div>
+            <button id="sd-manche-go" class="btn btn-or btn-grand" type="button" data-son="lancer">Voir la question</button>
+        </section>
+
+        <section id="ecran-sd-duel" class="ecran" style="gap: 12px">
+            <p class="surtitre sd-entete" id="sd-duel-num">Manche 1</p>
+            <div class="sd-carte-q"><p class="sd-cent">On a demandé à 100 personnes&#160;:</p><p class="sd-q" id="sd-duel-q"></p></div>
+            <ol class="sd-tableau" id="sd-duel-tableau" aria-label="Le tableau"></ol>
+            <p class="consigne sd-msg" id="sd-duel-msg"></p>
+            <div class="sd-buzz" id="sd-buzz">
+                <button class="sd-buzz-btn" id="sd-buzz-0" type="button" data-son="aucun"><span class="sd-buzz-nom"></span><span class="sd-buzz-mot">BUZZ</span></button>
+                <button class="sd-buzz-btn" id="sd-buzz-1" type="button" data-son="aucun"><span class="sd-buzz-nom"></span><span class="sd-buzz-mot">BUZZ</span></button>
+            </div>
+            <div class="sd-saisie" id="sd-duel-saisie" hidden>
+                <p class="sd-saisie-libelle"></p>
+                <div class="sd-saisie-ligne">
+                    <input type="text" class="saisie" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" placeholder="Tape la réponse" aria-label="Réponse">
+                    <button class="btn btn-or" type="button" data-son="aucun">Valider</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="ecran-sd-choix" class="ecran" style="gap: 14px">
+            <p class="surtitre sd-entete">La main est à</p>
+            <p class="nom-equipe" id="sd-choix-nom" style="text-align: center"></p>
+            <div class="sd-carte-q"><p class="sd-q" id="sd-choix-q"></p></div>
+            <ol class="sd-tableau" id="sd-choix-tableau" aria-label="Le tableau"></ol>
+            <div class="pousse"></div>
+            <p class="consigne" id="sd-choix-attente" hidden></p>
+            <div class="pile" id="sd-choix-boutons">
+                <button id="sd-jouer" class="btn btn-or" type="button" data-son="aucun">On joue</button>
+                <button id="sd-passer" class="btn btn-contour" type="button" data-son="aucun">On passe (l'autre équipe joue)</button>
+            </div>
+        </section>
+
+        <section id="ecran-sd-plateau" class="ecran" style="gap: 12px">
+            <div class="sd-barre">
+                <p class="etiquette" id="sd-plateau-equipe"></p>
+                <p class="sd-erreurs" id="sd-erreurs" aria-label="Erreurs"></p>
+            </div>
+            <div class="sd-carte-q"><p class="sd-q" id="sd-plateau-q"></p></div>
+            <ol class="sd-tableau" id="sd-plateau-tableau" aria-label="Le tableau"></ol>
+            <p class="sd-banque-ligne">Banque&#160;: <b id="sd-banque">0</b></p>
+            <p class="sd-vol" id="sd-plateau-vol" hidden></p>
+            <p class="sd-retour" id="sd-retour" hidden></p>
+            <p class="sd-parole" id="sd-parole"></p>
+            <div class="sd-saisie" id="sd-plateau-saisie" hidden>
+                <p class="sd-saisie-libelle"></p>
+                <div class="sd-saisie-ligne">
+                    <input type="text" class="saisie" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" placeholder="Tape la réponse" aria-label="Réponse">
+                    <button class="btn btn-or" type="button" data-son="aucun">Valider</button>
+                </div>
+            </div>
+            <p class="consigne" id="sd-plateau-attente" hidden></p>
+        </section>
+
+        <section id="ecran-sd-resultat" class="ecran centre" style="gap: 14px">
+            <p class="surtitre" id="sd-res-num">Manche 1</p>
+            <div class="pile-centre" style="gap: 8px">
+                <p class="etiquette" id="sd-res-equipe"></p>
+                <p class="role-revele" id="sd-res-titre"></p>
+                <p class="pm-res-gain" id="sd-res-gain"></p>
+                <p class="texte-doux" id="sd-res-detail" style="margin: 0; font-size: 14px; color: var(--texte-2)"></p>
+            </div>
+            <p class="sd-q petit" id="sd-res-q"></p>
+            <ol class="sd-tableau" id="sd-res-tableau" aria-label="Le tableau complet"></ol>
+            <div class="sd-refus-bloc" id="sd-res-refus-bloc" hidden>
+                <p class="etiquette">Réponses refusées</p>
+                <ul class="sd-refus-liste" id="sd-res-refus"></ul>
+                <p class="info-bas" id="sd-res-refus-aide"></p>
+            </div>
+            <ol class="classement" id="sd-res-scores" aria-label="Scores"></ol>
+            <div class="pousse"></div>
+            <button id="sd-suivant" class="btn btn-or" type="button">Manche suivante</button>
+        </section>
+
+        <section id="ecran-sd-finale" class="ecran" style="gap: 14px">
+            <p class="surtitre sd-entete">La finale</p>
+            <div class="pile-centre" style="gap: 4px">
+                <p class="etiquette" id="sd-fin-equipe"></p>
+                <p class="nom-equipe" id="sd-fin-joueur" style="text-align: center"></p>
+                <p class="sd-fin-total">Total&#160;: <b id="sd-fin-total">0 / 200</b></p>
+            </div>
+            <div id="sd-fin-intro" class="pile-centre" style="gap: 14px">
+                <p class="consigne" id="sd-fin-consigne"></p>
+                <button id="sd-fin-go" class="btn btn-or btn-grand" type="button" data-son="aucun">Lancer le chrono</button>
+                <p class="consigne" id="sd-fin-attente" hidden></p>
+            </div>
+            <div id="sd-fin-jeu" class="pile" style="gap: 12px" hidden>
+                <div class="sd-fin-haut"><p class="surtitre nf-chrono" id="sd-fin-chrono">20</p><div class="sd-points" id="sd-fin-points"></div></div>
+                <div class="nf-barre"><div class="nf-barre-remplie" id="sd-fin-barre"></div></div>
+                <div class="sd-carte-q"><p class="sd-q" id="sd-fin-q"></p></div>
+                <p class="sd-retour neutre" id="sd-fin-retour"></p>
+                <div class="sd-saisie" id="sd-fin-saisie" hidden>
+                <p class="sd-saisie-libelle"></p>
+                <div class="sd-saisie-ligne">
+                    <input type="text" class="saisie" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" placeholder="Tape la réponse" aria-label="Réponse">
+                    <button class="btn btn-or" type="button" data-son="aucun">Valider</button>
+                </div>
+            </div>
+                <button id="sd-fin-passer" class="btn btn-contour" type="button" data-son="aucun">Passer</button>
+                <p class="consigne" id="sd-fin-jeu-attente" hidden></p>
+            </div>
+            <div id="sd-fin-bilan" class="pile" style="gap: 12px" hidden>
+                <p class="role-revele" id="sd-fin-bilan-titre" style="text-align: center"></p>
+                <ul class="sd-fin-liste" id="sd-fin-liste"></ul>
+                <button id="sd-fin-suite" class="btn btn-or" type="button">Suite</button>
+            </div>
+        </section>
+
+        <section id="ecran-sd-fin" class="ecran centre">
+            <p class="surtitre">Fin de partie</p>
+            <div class="pile-centre" style="gap: 10px">
+                <h1 class="nom-equipe" id="sd-fin-titre" style="font-size: clamp(30px, 10vw, 42px); padding: 0 44px"></h1>
+                <p class="texte-doux" id="sd-fin-sous-titre" style="font-size: 15px; color: var(--texte-2)"></p>
+            </div>
+            <ol class="classement" id="sd-fin-classement" aria-label="Classement"></ol>
+            <div class="pousse"></div>
+            <div class="pile">
+                <button id="sd-rejouer" class="btn btn-or" type="button">Rejouer</button>
                 <a href="#" class="btn btn-contour">Retour à l'accueil</a>
             </div>
         </section>

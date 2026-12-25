@@ -1123,6 +1123,8 @@ const ROUTES = {
     "#neuf-regles": "ecran-nf-regles",
     "#zamours": "ecran-za-config",
     "#zamours-regles": "ecran-za-regles",
+    "#sondage": "ecran-sd-config",
+    "#sondage-regles": "ecran-sd-regles",
     "#soiree": "ecran-soiree",
     "#soiree-joueurs": "ecran-soiree-joueurs",
     "#soiree-bilan": "ecran-soiree-bilan",
@@ -1150,7 +1152,7 @@ function suivreAdresse() {
     if (window.abandonnerSongsUp) window.abandonnerSongsUp()
     if (window.abandonnerMytho) window.abandonnerMytho()
     if (window.abandonnerNeuf) window.abandonnerNeuf()
-    if (window.abandonnerZamours) window.abandonnerZamours()
+    if (window.abandonnerZamours) window.abandonnerZamours(); if (window.abandonnerSondage) window.abandonnerSondage()
     musique(true)
     afficher(id)
 }
@@ -1182,6 +1184,7 @@ const ECRANS_DE_PARTIE = [
     "ecran-su-revelation", "ecran-su-tour", "ecran-su-qui", "ecran-su-resultat",
     "ecran-nf-tour", "ecran-nf-passage", "ecran-nf-jeu", "ecran-nf-resultat",
     "ecran-za-manche", "ecran-za-mise", "ecran-za-question", "ecran-za-revelation", "ecran-za-scores",
+    "ecran-sd-manche", "ecran-sd-duel", "ecran-sd-choix", "ecran-sd-plateau", "ecran-sd-resultat", "ecran-sd-finale",
     "ecran-my-secret", "ecran-my-recit", "ecran-my-vote", "ecran-my-resultat"
 ]
 const PAUSES = []
@@ -1296,7 +1299,7 @@ $("btn-quitter").addEventListener("click", function () {
     if (window.abandonnerSongsUp) window.abandonnerSongsUp()
     if (window.abandonnerMytho) window.abandonnerMytho()
     if (window.abandonnerNeuf) window.abandonnerNeuf()
-    if (window.abandonnerZamours) window.abandonnerZamours()
+    if (window.abandonnerZamours) window.abandonnerZamours(); if (window.abandonnerSondage) window.abandonnerSondage()
     // Retour à l'accueil (la musique revient), ou à la soirée en cours
     location.hash = (window.Soiree && window.Soiree.enCours()) ? "#soiree" : ""
 })

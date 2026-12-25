@@ -23,6 +23,7 @@
         { id: "mytho",       nom: "Le Mytho",     route: "#mytho",       ecran: "ecran-my-config",  min: 3, max: 12 },
         { id: "neuf",        nom: "Les 9",        route: "#neuf",        ecran: "ecran-nf-config",  min: 2, max: 40, equipes: true },
         { id: "zamours",     nom: "Les Z'amours", route: "#zamours",     ecran: "ecran-za-config",  min: 2, max: 16, equipes: true },
+        { id: "sondage",     nom: "100 personnes ont dit", route: "#sondage", ecran: "ecran-sd-config", min: 2, max: 40, equipes: true },
         { id: "qui-de-nous", nom: "Qui de nous ?", route: "#qui-de-nous", ecran: "ecran-qdn-jeu",   min: 1, max: 99, entracte: true }
     ]
     function infoJeu(id) { return JEUX.filter(function (j) { return j.id === id })[0] }
@@ -459,7 +460,7 @@
         const n = tous.length
         // Au lancement : 2 équipes. « Nouveau tirage » : autant d'équipes qu'il y en a à l'écran (si on en a ajouté une 3e, on tire sur 3)
         if (id === "blacksup") return tirage(tous, retirage ? Math.max(2, Math.min(nombreEquipes(), n)) : 2)
-        if (id === "crea-mime") return tirage(tous, 2)
+        if (id === "crea-mime" || id === "sondage") return tirage(tous, 2)
         // Les 9 : 2 équipes au lancement ; « Nouveau tirage » garde le nombre d'équipes choisi (jusqu'à 4)
         if (id === "neuf") return tirage(tous, retirage ? Math.max(2, Math.min(JEUX_SOIREE.neuf.nbEquipes(), 4, n)) : 2)
         // Les Z'amours : des duos tirés au hasard (à corriger à la main pour les vrais couples), le joueur en trop est juré
@@ -574,7 +575,7 @@
         const duo = j.equipes && S.joueurs.length === 2
         if (duo && !j.entracte) {
             const noms = S.joueurs.map(function (x) { return x.nom })
-            t = j.id === "neuf" ? "Mode soirée · " + noms.join(" contre ") : (j.id === "zamours" ? "Mode soirée · test de compatibilité" : "Mode soirée · " + noms.join(" & ") + " en duo")
+            t = (j.id === "neuf" || j.id === "sondage") ? "Mode soirée · " + noms.join(" contre ") : (j.id === "zamours" ? "Mode soirée · test de compatibilité" : "Mode soirée · " + noms.join(" & ") + " en duo")
         }
         const tirage = b.querySelector(".so-bandeau-btn")
         if (tirage) tirage.hidden = duo
