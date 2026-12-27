@@ -127,8 +127,11 @@
         texte = nettoyer(texte)
         if (!fs || fs.phase !== "ecriture" || !texte) return
         const n = fs.joueurs.filter(function (x) { return cle(x) === cle(nom) })[0]
-        if (!n || fs.tour.ecrit[cle(n)]) return
-        fs.tour.ecrit[cle(n)] = true
+        if (!n) return
+        // Autant de secrets qu'on veut (jusqu'à 15 par tournée, et pas deux fois le même)
+        const k = cle(n)
+        if ((fs.tour.ecrit[k] || 0) >= 15 || fs.tour.pool.indexOf(texte) !== -1) return
+        fs.tour.ecrit[k] = (fs.tour.ecrit[k] || 0) + 1
         // On range le secret au hasard dans la pile : impossible de retrouver l'ordre d'écriture
         const p = fs.tour.pool
         p.splice(Math.floor(Math.random() * (p.length + 1)), 0, texte)
@@ -136,6 +139,8 @@
         majSalon()
     }
     function combienOntEcrit() { return Object.keys(fs.tour.ecrit).length }
+    // Au moins 2 personnes différentes ont écrit : sinon on saurait de qui vient le secret
+    function peutTirer() { return fs.tour.pool.length >= 2 && combienOntEcrit() >= 2 }
     function tirer() {
         if (!fs || !fs.tour || !fs.tour.pool.length) return
         if (fs.phase !== "ecriture" && fs.phase !== "revele") return
@@ -162,7 +167,7 @@
     $("fs-tournee").addEventListener("click", lancerTournee)
     // On tire quand on est prêt ; au moins 2 secrets, sinon on saurait de qui il vient
     $("fs-reveler").addEventListener("click", function () {
-        if (!fs || fs.phase !== "ecriture" || fs.tour.pool.length < 2) return
+        if (!fs || fs.phase !== "ecriture" || !peutTirer()) return
         if (combienOntEcrit() < fs.joueurs.length && this.dataset.confirme !== "1") { this.dataset.confirme = "1"; this.textContent = "Tout le monde n'a pas écrit. Tirer quand même ?"; return }
         tirer()
     })
@@ -215,22 +220,22 @@
             // Pas de compteur ni de liste : on sait seulement si tout le monde a écrit
             $("fs-ecrits").textContent = n >= tot ? "tout le monde a écrit ✓" : "tout le monde n'a pas encore écrit"
             $("fs-ecriture-consigne").textContent = ligne
-                ? "Chacun écrit un secret sur son téléphone. Personne ne saura qui a écrit quoi."
-                : "Passez le téléphone : chacun touche son prénom et écrit son secret, à l'abri des regards."
+                ? "Chacun écrit ses secrets sur son téléphone, autant qu'il veut. Personne ne saura qui a écrit quoi."
+                : "Passez le téléphone : chacun touche son prénom et écrit son secret, à l'abri des regards. On peut en écrire autant qu'on veut."
             const z = $("fs-qui")
             z.textContent = ""
             // Seulement les joueurs sans téléphone, pour écrire ici (en ligne, les autres écrivent sur leur téléphone)
             fs.joueurs.forEach(function (nom) {
-                if (!ici(nom) || fs.tour.ecrit[cle(nom)]) return
+                if (!ici(nom)) return
                 const b = document.createElement("button"); b.type = "button"; b.className = "sig-puce"
-                b.textContent = (ligne ? "Écrire mon secret (" + nom + ")" : nom + " écrit")
+                b.textContent = (ligne ? "Écrire un secret (" + nom + ")" : nom + " écrit")
                 b.addEventListener("click", function () { quiEcrit = nom; majSalon(); setTimeout(function () { $("fs-saisie-champ").focus() }, 60) })
                 z.appendChild(b)
             })
             const rev = $("fs-reveler")
-            rev.disabled = fs.tour.pool.length < 2
+            rev.disabled = !peutTirer()
             if (rev.dataset.etape !== etape() + "|" + n) { rev.dataset.etape = etape() + "|" + n; rev.dataset.confirme = ""; rev.textContent = "Tirer un secret au hasard" }
-            $("fs-reveler-aide").textContent = fs.tour.pool.length < 2 ? "Il faut au moins 2 secrets pour tirer (sinon on saurait de qui il vient)." : "Tirez quand vous êtes prêts."
+            $("fs-reveler-aide").textContent = !peutTirer() ? "Il faut des secrets d'au moins 2 personnes pour tirer (sinon on saurait de qui il vient)." : "Tirez quand vous êtes prêts."
         }
         // Le panneau privé d'écriture (joueur sans téléphone)
         $("fs-saisie").hidden = !(ph === "ecriture" && quiEcrit)
@@ -252,10 +257,8 @@
             const p = { phase: fs.phase, etape: etape(), messages: fs.messages.slice(-60), total: fs.joueurs.length }
             if (fs.tour) { p.tousOntEcrit = combienOntEcrit() >= fs.joueurs.length; p.restants = fs.tour.pool.length }
             if (fs.phase === "revele") p.secret = fs.tour.courant
-            // Seule information privée : « tu as déjà écrit ton secret » (jamais ce que tu as écrit)
-            const prives = {}
-            if (fs.tour) fs.joueurs.forEach(function (n) { prives[n] = { ecrit: !!fs.tour.ecrit[cle(n)] } })
-            return { public: p, prives: prives }
+            // Aucune information privée : chaque téléphone retient lui-même ce qu'il a envoyé
+            return { public: p, prives: {} }
         },
         surMessage: function (type, de, d) {
             if (!fs || !d) return

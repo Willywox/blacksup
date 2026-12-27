@@ -1695,22 +1695,26 @@
             c.appendChild(el("p", "etiquette", "Tournée des secrets"))
             const st = el("p", "sl-detail", j.tousOntEcrit ? "Tout le monde a écrit ✓" : "Tout le monde n'a pas encore écrit"); st.id = "fs-tel-statut"
             c.appendChild(st)
-            if (p.ecrit || envoisFS[j.etape]) c.appendChild(el("p", "consigne", "Ton secret est dans la pile 🤐 Personne ne saura que c'est toi. Le tirage se fait sur le téléphone de l'hôte quand vous êtes prêts."))
-            else {
-                c.appendChild(el("p", "consigne", "Écris un secret. Il sera peut-être tiré au sort… mais personne ne saura qu'il est à toi."))
-                const z = el("textarea", "saisie fs-zone"); z.maxLength = 280; z.rows = 3; z.placeholder = "Ton secret…"; z.setAttribute("aria-label", "Ton secret")
-                z.id = "fs-tel-secret"
-                const b = el("button", "btn btn-or", "Envoyer mon secret"); b.type = "button"
-                b.addEventListener("click", function () {
-                    const t = z.value.trim()
-                    if (!t) { z.focus(); return }
-                    envoisFS[j.etape] = true
-                    son("clic")
-                    envoyer("fs-secret", { etape: j.etape, texte: t }).catch(function () { delete envoisFS[j.etape] })
-                    derniereCle = ""; rendre()
-                })
-                c.appendChild(z); c.appendChild(b)
-            }
+            // Autant de secrets qu'on veut : la zone reste là après chaque envoi
+            const deja = envoisFS[j.etape] || (p.ecrit ? 1 : 0)
+            const info = el("p", "consigne", deja ? "Ton secret est dans la pile 🤐 Tu peux en ajouter d'autres." : "Écris un secret. Il sera peut-être tiré au sort… mais personne ne saura qu'il est à toi. Tu peux en écrire plusieurs.")
+            info.id = "fs-tel-info"
+            c.appendChild(info)
+            const z = el("textarea", "saisie fs-zone"); z.maxLength = 280; z.rows = 3; z.placeholder = deja ? "Un autre secret ?" : "Ton secret…"; z.setAttribute("aria-label", "Ton secret")
+            z.id = "fs-tel-secret"
+            const b = el("button", "btn btn-or", deja ? "Ajouter ce secret" : "Envoyer mon secret"); b.type = "button"
+            b.addEventListener("click", function () {
+                const t = z.value.trim()
+                if (!t) { z.focus(); return }
+                z.value = ""
+                son("clic")
+                envoyer("fs-secret", { etape: j.etape, texte: t }).then(function () {
+                    envoisFS[j.etape] = (envoisFS[j.etape] || 0) + 1
+                    info.textContent = "Envoyé ✓ (" + envoisFS[j.etape] + (envoisFS[j.etape] > 1 ? " secrets" : " secret") + " dans la pile). Tu peux en ajouter d'autres."
+                    z.placeholder = "Un autre secret ?"; b.textContent = "Ajouter ce secret"
+                }).catch(function () { z.value = t })
+            })
+            c.appendChild(z); c.appendChild(b)
             f.appendChild(c)
         }
         if (j.phase === "revele" && j.secret) {
