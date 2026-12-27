@@ -14,7 +14,88 @@
     const MAX_MESSAGES = 120
     const LONGUEUR_MAX = 280
 
+    // ---------- Affichage partagé des messages (téléphone de l'hôte et téléphones des joueurs) ----------
+    // Répondre à un message : glisser le message vers la droite (comme WhatsApp), ou le toucher puis « Répondre ».
+    function extrait(t) { t = String(t || ""); return t.length > 90 ? t.slice(0, 88) + "…" : t }
+    function construireMsg(m, surRepondre) {
+        const li = document.createElement("li")
+        li.className = "fs-msg " + m.type
+        li.dataset.id = m.id
+        if (m.type === "secret") {
+            const e = document.createElement("span"); e.className = "fs-msg-etiquette"; e.textContent = "🤫 Secret tiré au sort"
+            li.appendChild(e)
+        }
+        if (m.rep) {
+            const c = document.createElement("button"); c.type = "button"; c.className = "fs-citation"
+            c.textContent = "↪ « " + m.rep.texte + " »"
+            c.addEventListener("click", function (ev) {
+                ev.stopPropagation()
+                const ul = li.parentNode, cible = ul && ul.querySelector('[data-id="' + m.rep.id + '"]')
+                if (!cible) return
+                cible.scrollIntoView({ block: "center", behavior: "smooth" })
+                cible.classList.remove("eclaire"); void cible.offsetWidth; cible.classList.add("eclaire")
+            })
+            li.appendChild(c)
+        }
+        const t = document.createElement("p"); t.textContent = m.texte
+        li.appendChild(t)
+        if (m.type !== "info" && surRepondre) {
+            const flec = document.createElement("span"); flec.className = "fs-fleche"; flec.textContent = "↩"; flec.setAttribute("aria-hidden", "true")
+            li.appendChild(flec)
+            // Glisser vers la droite pour répondre
+            let x0 = null, y0 = 0, dx = 0, glisse = false
+            li.addEventListener("pointerdown", function (e) { if (e.pointerType === "mouse" && e.button !== 0) return; x0 = e.clientX; y0 = e.clientY; dx = 0; glisse = false })
+            li.addEventListener("pointermove", function (e) {
+                if (x0 === null) return
+                const ddx = e.clientX - x0, ddy = e.clientY - y0
+                if (!glisse && Math.abs(ddy) > 14 && Math.abs(ddy) > Math.abs(ddx)) { x0 = null; li.style.transform = ""; return }
+                if (ddx > 8) { glisse = true; dx = Math.min(ddx, 90); li.style.transform = "translateX(" + dx + "px)"; li.classList.toggle("pret", dx > 55) }
+            })
+            const fin = function () {
+                if (x0 === null) return
+                x0 = null
+                li.style.transform = ""
+                li.classList.remove("pret")
+                if (glisse && dx > 55) { if (navigator.vibrate) try { navigator.vibrate(12) } catch (e) { } surRepondre(m) }
+            }
+            li.addEventListener("pointerup", fin)
+            li.addEventListener("pointercancel", fin)
+            li.addEventListener("click", function (e) {
+                if (glisse) { glisse = false; return }
+                if (e.target.closest(".fs-citation, .fs-repondre")) return
+                const deja = li.querySelector(".fs-repondre")
+                document.querySelectorAll(".fs-repondre").forEach(function (b) { b.remove() })
+                if (deja) return
+                const b = document.createElement("button"); b.type = "button"; b.className = "fs-repondre"; b.textContent = "↩ Répondre"
+                b.addEventListener("click", function (ev) { ev.stopPropagation(); b.remove(); surRepondre(m) })
+                li.appendChild(b)
+            })
+        }
+        return li
+    }
+    function rendreFilPartage(ul, msgs, surRepondre) {
+        const der = msgs.length ? msgs[msgs.length - 1].id : 0
+        if (ul.dataset.dernier === String(der) && ul.childElementCount === msgs.length) return
+        const enBas = !ul.dataset.dernier || ul.scrollHeight - ul.scrollTop - ul.clientHeight < 60
+        ul.dataset.dernier = String(der)
+        ul.textContent = ""
+        msgs.forEach(function (m) { ul.appendChild(construireMsg(m, surRepondre)) })
+        if (enBas) ul.scrollTop = ul.scrollHeight
+    }
+    // La barre « Répondre à … » au-dessus du champ
+    function majBarreReponse(barre, rep, surAnnuler) {
+        barre.textContent = ""
+        barre.hidden = !rep
+        if (!rep) return
+        const t = document.createElement("p"); t.className = "fs-reponse-texte"; t.textContent = "Répondre à « " + extrait(rep.texte) + " »"
+        const x = document.createElement("button"); x.type = "button"; x.className = "fs-reponse-x"; x.setAttribute("aria-label", "Ne plus répondre"); x.textContent = "✕"
+        x.addEventListener("click", surAnnuler)
+        barre.appendChild(t); barre.appendChild(x)
+    }
+    window.ForumUI = { rendreFil: rendreFilPartage, majBarreReponse: majBarreReponse }
+
     let fs = null
+    let reponseIci = null     // message auquel on répond depuis ce téléphone
     let quiEcrit = null      // joueur sans téléphone qui écrit son secret sur ce téléphone
     const dernierMsg = {}    // anti-flood : dernier message de chacun (jamais diffusé)
 
@@ -76,7 +157,7 @@
     // Lancé depuis la soirée : on prend les joueurs de la soirée
     new MutationObserver(function () {
         // En quittant le forum, tout est effacé
-        if (!$("ecran-fs-salon").classList.contains("actif")) { fs = null; quiEcrit = null; return }
+        if (!$("ecran-fs-salon").classList.contains("actif")) { fs = null; quiEcrit = null; reponseIci = null; return }
         const s = joueursSoiree()
         if (!fs && !s && joueursConfig().length < 2) { location.hash = "#forum"; return }
         if (!fs || (s && fs.joueurs.join("|") !== s.join("|") && fs.phase === "salon" && !fs.tour)) demarrer(s || joueursConfig())
@@ -84,21 +165,24 @@
     }).observe($("ecran-fs-salon"), { attributes: true, attributeFilter: ["class"] })
 
     function etape() { return fs.partie + "-" + fs.seq }
-    function poster(type, texte) {
+    function poster(type, texte, rep) {
         fs.idMsg++
-        fs.messages.push({ id: fs.idMsg, type: type, texte: texte, t: Date.now() })
+        const m = { id: fs.idMsg, type: type, texte: texte, t: Date.now() }
+        if (rep) m.rep = rep
+        fs.messages.push(m)
         if (fs.messages.length > MAX_MESSAGES) fs.messages.splice(0, fs.messages.length - MAX_MESSAGES)
     }
     function info(t) { poster("info", t) }
 
     // ---------- Les messages anonymes ----------
-    function recevoirMessage(texte, de) {
+    function recevoirMessage(texte, de, repId) {
         texte = nettoyer(texte)
         if (!fs || !texte) return
         const k = cle(de || "hote"), now = Date.now()
         if (dernierMsg[k] && now - dernierMsg[k] < 800) return
         dernierMsg[k] = now
-        poster("msg", texte)
+        const orig = repId ? fs.messages.filter(function (m) { return m.id === repId && m.type !== "info" })[0] : null
+        poster("msg", texte, orig ? { id: orig.id, texte: extrait(orig.texte) } : null)
         son("clic")
         majSalon()
     }
@@ -107,7 +191,15 @@
         const t = nettoyer(c.value)
         if (!t) return
         c.value = ""
-        recevoirMessage(t, "__hote")
+        const r = reponseIci
+        reponseIci = null
+        majBarreReponse($("fs-reponse"), null)
+        recevoirMessage(t, "__hote", r ? r.id : 0)
+    }
+    function repondreIci(m) {
+        reponseIci = m
+        majBarreReponse($("fs-reponse"), m, function () { reponseIci = null; majBarreReponse($("fs-reponse"), null) })
+        $("fs-champ").focus()
     }
     $("fs-envoyer").addEventListener("click", envoyerDepuisIci)
     $("fs-champ").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); envoyerDepuisIci() } })
@@ -188,27 +280,11 @@
     $("fs-saisie-annuler").addEventListener("click", function () { quiEcrit = null; $("fs-saisie-champ").value = ""; majSalon() })
 
     // ---------- Affichage ----------
-    function rendreFil(ul, messages) {
-        const enBas = ul.scrollHeight - ul.scrollTop - ul.clientHeight < 60
-        ul.textContent = ""
-        messages.forEach(function (m) {
-            const li = document.createElement("li")
-            li.className = "fs-msg " + m.type
-            if (m.type === "secret") {
-                const e = document.createElement("span"); e.className = "fs-msg-etiquette"; e.textContent = "🤫 Secret tiré au sort"
-                li.appendChild(e)
-            }
-            const t = document.createElement("p"); t.textContent = m.texte
-            li.appendChild(t)
-            ul.appendChild(li)
-        })
-        if (enBas || ul.dataset.premier !== "1") { ul.scrollTop = ul.scrollHeight; ul.dataset.premier = "1" }
-    }
     function majSalon() {
         if (!fs) return
         const ligne = enLigne()
         $("fs-fil-bloc").hidden = !ligne
-        if (ligne) rendreFil($("fs-fil"), fs.messages)
+        if (ligne) rendreFilPartage($("fs-fil"), fs.messages, repondreIci)
         $("fs-ecrire").hidden = !ligne
         const ph = fs.phase
         $("fs-salon-actions").hidden = ph !== "salon"
@@ -262,7 +338,7 @@
         },
         surMessage: function (type, de, d) {
             if (!fs || !d) return
-            if (type === "fs-msg") recevoirMessage(d.texte, de)
+            if (type === "fs-msg") recevoirMessage(d.texte, de, parseInt(d.rep, 10) || 0)
             else if (type === "fs-secret" && d.etape === etape()) ecrire(de, d.texte)
         }
     }

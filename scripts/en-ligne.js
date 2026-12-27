@@ -1668,20 +1668,14 @@
     // ---------- Forum secret ----------
     let brouillonFS = ""
     const envoisFS = {}
-    function filForumTel(ul, msgs) {
-        const der = msgs.length ? msgs[msgs.length - 1].id : 0
-        if (ul.dataset.dernier === String(der) && ul.childNodes.length === msgs.length) return
-        const enBas = !ul.dataset.dernier || ul.scrollHeight - ul.scrollTop - ul.clientHeight < 60
-        ul.dataset.dernier = String(der)
-        ul.textContent = ""
-        msgs.forEach(function (m) {
-            const li = el("li", "fs-msg " + m.type)
-            if (m.type === "secret") li.appendChild(el("span", "fs-msg-etiquette", "🤫 Secret tiré au sort"))
-            li.appendChild(el("p", "", m.texte))
-            ul.appendChild(li)
-        })
-        if (enBas) ul.scrollTop = ul.scrollHeight
+    let reponseFS = null
+    function repondreTel(m) {
+        reponseFS = m
+        const barre = document.getElementById("fs-tel-reponse")
+        if (barre) window.ForumUI.majBarreReponse(barre, m, function () { reponseFS = null; window.ForumUI.majBarreReponse(barre, null) })
+        const c = document.getElementById("fs-tel-champ"); if (c) c.focus()
     }
+    function filForumTel(ul, msgs) { if (window.ForumUI) window.ForumUI.rendreFil(ul, msgs, repondreTel) }
     function majForumTel(j) {
         const ul = document.getElementById("fs-tel-fil")
         if (ul) filForumTel(ul, j.messages || [])
@@ -1728,6 +1722,9 @@
         f.appendChild(ul)
         filForumTel(ul, j.messages || [])
         setTimeout(function () { ul.scrollTop = ul.scrollHeight }, 0)
+        const barre = el("div", "fs-reponse"); barre.id = "fs-tel-reponse"; barre.hidden = true
+        f.appendChild(barre)
+        if (reponseFS && window.ForumUI) window.ForumUI.majBarreReponse(barre, reponseFS, function () { reponseFS = null; window.ForumUI.majBarreReponse(barre, null) })
         const ligne = el("div", "fs-ecrire")
         const champ = el("input", "saisie"); champ.type = "text"; champ.id = "fs-tel-champ"; champ.maxLength = 280; champ.autocomplete = "off"
         champ.placeholder = "Écrire anonymement…"; champ.setAttribute("enterkeyhint", "send"); champ.setAttribute("aria-label", "Écrire un message anonyme")
@@ -1738,7 +1735,10 @@
             const t = champ.value.trim()
             if (!t) return
             champ.value = ""; brouillonFS = ""
-            envoyer("fs-msg", { texte: t }).catch(function () { champ.value = t; brouillonFS = t })
+            const r = reponseFS
+            reponseFS = null
+            if (window.ForumUI) window.ForumUI.majBarreReponse(barre, null)
+            envoyer("fs-msg", { texte: t, rep: r ? r.id : 0 }).catch(function () { champ.value = t; brouillonFS = t; reponseFS = r })
             champ.focus()
         }
         b.addEventListener("click", go)

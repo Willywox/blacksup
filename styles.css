@@ -2995,3 +2995,16 @@ button.za-pastille.ici { color: var(--eclat); border-color: rgba(var(--or-rvb), 
 button.lien-discret { background: none; border: 0; padding: 6px 10px; color: var(--texte-2); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 #ecran-fs-salon .sd-entete { min-height: 52px; }
 .fs-etat { margin: 0; font-size: 14px; color: var(--texte-2); }
+.fs-msg { position: relative; touch-action: pan-y; transition: transform .18s ease-out; -webkit-user-select: none; user-select: none; }
+.fs-msg[style*="translateX"] { transition: none; }
+.fs-fleche { position: absolute; left: -30px; top: 50%; transform: translateY(-50%); font-size: 18px; color: var(--or); opacity: 0; transition: opacity .15s; }
+.fs-msg.pret .fs-fleche { opacity: 1; }
+.fs-citation { display: block; width: 100%; margin: 0 0 6px; padding: 6px 9px; border: 0; border-left: 3px solid var(--or); border-radius: 8px; background: rgba(var(--or-rvb), .10); color: var(--texte-2); font: inherit; font-size: 13px; line-height: 1.3; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.fs-repondre { display: inline-block; margin-top: 6px; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(var(--or-rvb), .5); background: transparent; color: var(--or); font: inherit; font-size: 13px; cursor: pointer; }
+.fs-msg.eclaire { animation: fs-eclaire 1.2s ease-out; }
+@keyframes fs-eclaire { 0%, 30% { box-shadow: 0 0 0 3px rgba(var(--or-rvb), .7); } 100% { box-shadow: 0 0 0 0 rgba(var(--or-rvb), 0); } }
+.fs-reponse { width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-left: 3px solid var(--or); border-radius: 10px; background: var(--surface-2); }
+.fs-reponse[hidden] { display: none; }
+.fs-reponse-texte { flex: 1; min-width: 0; margin: 0; font-size: 13px; color: var(--texte-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-reponse-x { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .08); color: var(--texte); cursor: pointer; }
+.fs-fil { overflow-x: hidden; padding-left: 34px; margin-left: -34px; }
