@@ -3008,3 +3008,39 @@ button.lien-discret { background: none; border: 0; padding: 6px 10px; color: var
 .fs-reponse-texte { flex: 1; min-width: 0; margin: 0; font-size: 13px; color: var(--texte-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fs-reponse-x { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .08); color: var(--texte); cursor: pointer; }
 .fs-fil { overflow-x: hidden; padding-left: 34px; margin-left: -34px; }
+
+/* ---------- Profil ---------- */
+.btn-profil { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--ligne-2); background: var(--surface-2); color: var(--texte-2); overflow: hidden; text-decoration: none; }
+.btn-profil.connecte { border: 2px solid var(--or); }
+.btn-profil img { width: 100%; height: 100%; object-fit: cover; }
+.profil-initiale { font-family: var(--serif); font-size: 20px; color: var(--or); }
+.pf-onglets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--ligne-2); }
+.pf-onglet { padding: 10px 8px; border-radius: 999px; border: 0; background: transparent; color: var(--texte-2); font: inherit; font-size: 14px; cursor: pointer; }
+.pf-onglet.actif { background: var(--or); color: #1a1408; font-weight: 600; }
+.pf-photo-ligne { display: flex; align-items: center; gap: 14px; }
+.pf-photo-ligne[hidden], #pf-bloc-code2[hidden] { display: none; }
+.pf-photo-btn { flex: none; }
+.pf-code { letter-spacing: .5em; font-size: 22px; text-align: center; max-width: 180px; }
+.pf-photo { display: grid; place-items: center; width: 112px; height: 112px; border-radius: 50%; border: 2px solid var(--or); background: var(--surface-2); overflow: hidden; box-shadow: 0 0 0 6px rgba(var(--or-rvb), .12); }
+.pf-photo img { width: 100%; height: 100%; object-fit: cover; }
+.pf-photo .profil-initiale { font-size: 46px; }
+.pf-jauge { width: 100%; max-width: 280px; height: 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--ligne-2); overflow: hidden; }
+.pf-jauge-remplie { height: 100%; background: linear-gradient(90deg, rgba(var(--or-rvb), .6), var(--or)); border-radius: inherit; transition: width .6s cubic-bezier(.2,.8,.2,1); }
+.pf-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pf-stats > div { padding: 14px 6px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--ligne-2); text-align: center; }
+.pf-chiffre { margin: 0; font-family: var(--serif); font-size: 28px; color: var(--or); }
+.pf-legende { margin: 2px 0 0; font-size: 12px; color: var(--texte-2); }
+.pf-titres { display: flex; flex-wrap: wrap; gap: 6px; }
+.pf-titre { padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(var(--or-rvb), .5); color: var(--or); font-size: 13px; }
+.pf-jeux { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pf-jeux li { display: flex; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); font-size: 15px; }
+.pf-jeu-chiffres { color: var(--texte-2); font-size: 13px; text-align: right; }
+.pf-danger { border-color: rgba(var(--corail-rvb), .6); color: var(--corail); }
+#pf-invite[hidden], #pf-carte[hidden], #pf-titres-bloc[hidden], #pf-jeux-bloc[hidden], #pf-suppression[hidden] { display: none; }
+.puce-profil { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; padding: 4px 14px 4px 4px; border-radius: 999px; border: 1px solid var(--ligne-2); background: var(--surface-2); color: var(--texte-2); font-size: 14px; text-decoration: none; }
+.puce-profil.connecte { border-color: rgba(var(--or-rvb), .6); color: var(--texte); }
+.puce-profil-avatar { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; overflow: hidden; background: rgba(var(--or-rvb), .15); color: var(--or); }
+.puce-profil-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.puce-profil-avatar .profil-initiale { font-size: 15px; }
+.pf-photo-btn { width: 76px !important; height: 76px !important; border-radius: 50% !important; overflow: hidden; }
+.pf-photo-btn img { width: 100%; height: 100%; object-fit: cover; }

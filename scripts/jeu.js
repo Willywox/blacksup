@@ -83,6 +83,8 @@ function carteEnLigne(carte, noms, texte, bouton) {
     return ok
 }
 function finSoiree(jeu, resultat, ecran) {
+    // Les résultats s'ajoutent aussi aux profils des joueurs (points, victoires, titres)
+    if (window.Profil) window.Profil.partieFinie(jeu, resultat)
     if (window.Soiree && window.Soiree.enCours()) window.Soiree.finDeJeu(jeu, resultat, ecran)
 }
 
@@ -1126,6 +1128,7 @@ const ROUTES = {
     "#sondage": "ecran-sd-config",
     "#sondage-regles": "ecran-sd-regles",
     "#forum": "ecran-fs-config",
+    "#profil": "ecran-profil",
     "#forum-salon": "ecran-fs-salon",
     "#forum-regles": "ecran-fs-regles",
     "#soiree": "ecran-soiree",

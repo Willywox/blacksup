@@ -313,6 +313,7 @@
     function recevoir(m) {
         if (m.type === "coeur") { if (window.Soiree && Soiree.voteEnLigne) Soiree.voteEnLigne(m.de, m.donnees); return }
         if (m.type === "envie") { if (window.Soiree && Soiree.envie) Soiree.envie(m.de, m.donnees); return }
+        if (m.type === "profil") { if (window.Profil) Profil.joueurEnLigne(m.de, m.donnees && m.donnees.id); return }
         const p = fournisseur()
         if (p && p.surMessage) p.surMessage(m.type, m.de, m.donnees)
     }
@@ -497,6 +498,7 @@
     })
 
     // ----- Suivre la partie -----
+    let profilAnnonce = ""
     function boucleJoueur() {
         clearTimeout(minuteurJoueur)
         if (!moi || !routeJoueur()) return
@@ -505,6 +507,8 @@
             Chat.recevoir(r.chat)
             vue.hoteEnLigne = r.hoteEnLigne
             $("sl-hote-absent").hidden = r.hoteEnLigne !== false
+            // Une fois par partie : on dit au téléphone de l'hôte à quel profil ce joueur est relié (pour ses points)
+            if (window.Profil && Profil.moi() && profilAnnonce !== moi.code + "|" + Profil.moi().id) { profilAnnonce = moi.code + "|" + Profil.moi().id; envoyer("profil", { id: Profil.moi().id }).catch(function () { profilAnnonce = "" }) }
             if (r.inchange) { rafraichirChronos(); return }
             vue.v = r.v
             vue.public = r.public
