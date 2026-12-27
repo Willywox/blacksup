@@ -4,7 +4,7 @@
 // pour que tous les téléphones récupèrent la nouvelle version.
 // =========================================================
 
-const VERSION = "blacksup-v66"
+const VERSION = "blacksup-v67"
 
 const FICHIERS = [
     "./",
@@ -34,6 +34,7 @@ const FICHIERS = [
     "./scripts/sondage-questions.js",
     "./scripts/sondage.js",
     "./scripts/forum.js",
+    "./scripts/avatars.js",
     "./scripts/profil.js",
     "./scripts/signaler.js",
     "./scripts/camera.js",

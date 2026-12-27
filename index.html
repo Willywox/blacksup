@@ -24,38 +24,39 @@
             if (apparence) document.documentElement.setAttribute("data-theme", apparence)
         } catch (e) {}
     </script>
-    <link rel="stylesheet" href="styles.css?v=66">
-    <script src="scripts/animations.js?v=66" defer></script>
-    <script src="scripts/app.js?v=66" defer></script>
-    <script src="scripts/sons.js?v=66" defer></script>
-    <script src="scripts/mots.js?v=66" defer></script>
-    <script src="scripts/mots-adultes.js?v=66" defer></script>
-    <script src="scripts/jeu.js?v=66" defer></script>
-    <script src="scripts/outils-joueurs.js?v=66" defer></script>
-    <script src="scripts/passe-mot.js?v=66" defer></script>
-    <script src="scripts/infiltre-paires.js?v=66" defer></script>
-    <script src="scripts/infiltre.js?v=66" defer></script>
-    <script src="scripts/crea-mime.js?v=66" defer></script>
-    <script src="scripts/dieux.js?v=66" defer></script>
-    <script src="scripts/songs.js?v=66" defer></script>
-    <script src="scripts/songs-up.js?v=66" defer></script>
-    <script src="scripts/qui-mytho-contenus.js?v=66" defer></script>
-    <script src="scripts/qui-de-nous.js?v=66" defer></script>
-    <script src="scripts/mytho.js?v=66" defer></script>
-    <script src="scripts/neuf-questions.js?v=66" defer></script>
-    <script src="scripts/neuf.js?v=66" defer></script>
-    <script src="scripts/zamours-questions.js?v=66" defer></script>
-    <script src="scripts/sondage-questions.js?v=66" defer></script>
-    <script src="scripts/sondage.js?v=66" defer></script>
-    <script src="scripts/forum.js?v=66" defer></script>
-    <script src="scripts/profil.js?v=66" defer></script>
-    <script src="scripts/camera.js?v=66" defer></script>
-    <script src="scripts/signaler.js?v=66" defer></script>
-    <script src="scripts/zamours.js?v=66" defer></script>
-    <script src="scripts/soiree.js?v=66" defer></script>
-    <script src="scripts/en-ligne.js?v=66" defer></script>
-    <script src="scripts/apparence.js?v=66" defer></script>
-    <script src="scripts/adulte.js?v=66" defer></script>
+    <link rel="stylesheet" href="styles.css?v=67">
+    <script src="scripts/animations.js?v=67" defer></script>
+    <script src="scripts/app.js?v=67" defer></script>
+    <script src="scripts/sons.js?v=67" defer></script>
+    <script src="scripts/mots.js?v=67" defer></script>
+    <script src="scripts/mots-adultes.js?v=67" defer></script>
+    <script src="scripts/jeu.js?v=67" defer></script>
+    <script src="scripts/outils-joueurs.js?v=67" defer></script>
+    <script src="scripts/passe-mot.js?v=67" defer></script>
+    <script src="scripts/infiltre-paires.js?v=67" defer></script>
+    <script src="scripts/infiltre.js?v=67" defer></script>
+    <script src="scripts/crea-mime.js?v=67" defer></script>
+    <script src="scripts/dieux.js?v=67" defer></script>
+    <script src="scripts/songs.js?v=67" defer></script>
+    <script src="scripts/songs-up.js?v=67" defer></script>
+    <script src="scripts/qui-mytho-contenus.js?v=67" defer></script>
+    <script src="scripts/qui-de-nous.js?v=67" defer></script>
+    <script src="scripts/mytho.js?v=67" defer></script>
+    <script src="scripts/neuf-questions.js?v=67" defer></script>
+    <script src="scripts/neuf.js?v=67" defer></script>
+    <script src="scripts/zamours-questions.js?v=67" defer></script>
+    <script src="scripts/sondage-questions.js?v=67" defer></script>
+    <script src="scripts/sondage.js?v=67" defer></script>
+    <script src="scripts/forum.js?v=67" defer></script>
+    <script src="scripts/avatars.js?v=67" defer></script>
+    <script src="scripts/profil.js?v=67" defer></script>
+    <script src="scripts/camera.js?v=67" defer></script>
+    <script src="scripts/signaler.js?v=67" defer></script>
+    <script src="scripts/zamours.js?v=67" defer></script>
+    <script src="scripts/soiree.js?v=67" defer></script>
+    <script src="scripts/en-ligne.js?v=67" defer></script>
+    <script src="scripts/apparence.js?v=67" defer></script>
+    <script src="scripts/adulte.js?v=67" defer></script>
 </head>
 <body>
     <main class="app">
@@ -2261,7 +2262,11 @@
                 <p class="texte-doux" id="pf-explication" style="font-size: 14px"></p>
                 <div class="pf-photo-ligne" id="pf-bloc-photo">
                     <button type="button" class="photo-joueur pf-photo-btn" id="pf-photo-btn" aria-label="Prendre ma photo de profil"></button>
-                    <p class="info-bas" style="margin: 0; text-align: left">Ta photo de profil (facultatif)</p>
+                    <p class="info-bas" style="margin: 0; text-align: left">Prends une photo… ou choisis un avatar juste en dessous (facultatif)</p>
+                </div>
+                <div class="pile" id="pf-avatars-bloc" style="gap: 8px">
+                    <p class="etiquette">Ou choisis un avatar</p>
+                    <div class="pf-avatars" id="pf-avatars" role="group" aria-label="Les avatars"></div>
                 </div>
                 <div class="champ">
                     <label class="etiquette" for="pf-champ-pseudo">Pseudo</label>
@@ -2303,7 +2308,9 @@
                 </div>
                 <p class="info-bas" id="pf-depuis"></p>
                 <div class="pile">
-                    <button type="button" class="btn btn-contour" id="pf-changer-photo">Changer ma photo</button>
+                    <button type="button" class="btn btn-contour" id="pf-changer-photo">Prendre une nouvelle photo</button>
+                    <button type="button" class="btn btn-contour" id="pf-changer-avatar">Choisir un avatar</button>
+                    <div class="pf-avatars" id="pf-avatars-carte" role="group" aria-label="Les avatars" hidden></div>
                     <button type="button" class="lien-discret" id="pf-deconnexion">Me déconnecter de ce téléphone</button>
                     <button type="button" class="lien-discret" id="pf-supprimer">Supprimer mon profil</button>
                     <div id="pf-suppression" class="pile" style="gap: 8px" hidden>

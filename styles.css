@@ -3044,3 +3044,8 @@ button.lien-discret { background: none; border: 0; padding: 6px 10px; color: var
 .puce-profil-avatar .profil-initiale { font-size: 15px; }
 .pf-photo-btn { width: 76px !important; height: 76px !important; border-radius: 50% !important; overflow: hidden; }
 .pf-photo-btn img { width: 100%; height: 100%; object-fit: cover; }
+.pf-avatars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.pf-avatars[hidden], #pf-avatars-bloc[hidden] { display: none; }
+.pf-avatar { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border-radius: 14px; border: 1px solid transparent; background: transparent; color: var(--texte-2); font: inherit; font-size: 11px; line-height: 1.15; cursor: pointer; }
+.pf-avatar img { width: 100%; max-width: 70px; aspect-ratio: 1; border-radius: 50%; }
+.pf-avatar.choisi { border-color: var(--or); background: rgba(var(--or-rvb), .12); color: var(--or); }

@@ -72,6 +72,7 @@ function public_($p, $moi = false) {
     $d = [
         'id' => $p['id'], 'pseudo' => $p['pseudo'],
         'photo' => !empty($p['photo']) ? 'api/profil.php?action=photo&id=' . $p['id'] . '&v=' . $p['photo'] : null,
+        'avatar' => $p['avatar'] ?? null,
         'xp' => $p['xp'], 'niveau' => $n, 'xpNiveau' => xpPourNiveau($n), 'xpSuivant' => xpPourNiveau($n + 1),
         'parties' => $p['parties'], 'victoires' => $p['victoires'], 'titres' => (object) $p['titres'], 'jeux' => (object) $p['jeux'],
         'cree' => $p['cree']
@@ -110,6 +111,8 @@ function essaisRestants(&$b, $cle) {
     $parIp = count(array_filter($b['essais'], function ($e) use ($ip) { return $e['ip'] === $ip; }));
     return [$parPseudo < ESSAIS_MAX_PSEUDO && $parIp < ESSAIS_MAX_IP, $ip];
 }
+
+function avatarValide($a) { $a = (string) $a; return preg_match('/^[a-z]{2,12}$/', $a) ? $a : null; }
 
 function photoDepuis($dataUrl, $id) {
     if (!is_string($dataUrl) || !preg_match('#^data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$#', $dataUrl, $m)) return null;
@@ -157,12 +160,13 @@ if ($action === 'creer') {
     if (!$p) repondre(['erreur' => 'Pseudo invalide : de 2 à 15 caractères (lettres, chiffres, espaces).'], 400);
     if (!preg_match('/^\d{4}$/', $code)) repondre(['erreur' => 'Le code doit faire exactement 4 chiffres.'], 400);
     $photo = $entree['photo'] ?? null;
-    repondreRes(avecBase(function (&$b) use ($p, $code, $photo) {
+    $avatar = avatarValide($entree['avatar'] ?? '');
+    repondreRes(avecBase(function (&$b) use ($p, $code, $photo, $avatar) {
         $cle = clePseudo($p);
         if (!empty($b['index'][$cle])) repondre(['erreur' => 'Ce pseudo est déjà pris. Choisis-en un autre.'], 409);
         if (count($b['profils']) > 20000) repondre(['erreur' => 'Trop de profils.'], 503);
         do { $id = bin2hex(random_bytes(8)); } while (isset($b['profils'][$id]));
-        $pr = ['id' => $id, 'pseudo' => $p, 'code' => password_hash($code, PASSWORD_DEFAULT), 'photo' => null, 'jetons' => [],
+        $pr = ['id' => $id, 'pseudo' => $p, 'code' => password_hash($code, PASSWORD_DEFAULT), 'photo' => null, 'avatar' => $avatar, 'jetons' => [],
                'xp' => 0, 'parties' => 0, 'victoires' => 0, 'titres' => [], 'jeux' => [], 'cree' => date('c')];
         if ($photo) $pr['photo'] = photoDepuis($photo, $id);
         connecterAppareil($pr);
@@ -207,6 +211,20 @@ if ($action === 'changer-photo') {
         $v = photoDepuis($photo, $id);
         if (!$v) repondre(['erreur' => 'Photo invalide'], 400);
         $b['profils'][$id]['photo'] = $v;
+        return ['profil' => public_($b['profils'][$id], true)];
+    }));
+}
+
+// Choisir un avatar dessiné (la photo est alors retirée)
+if ($action === 'changer-avatar') {
+    $avatar = avatarValide($entree['avatar'] ?? '');
+    if (!$avatar) repondre(['erreur' => 'Avatar inconnu'], 400);
+    repondreRes(avecBase(function (&$b) use ($avatar) {
+        $id = profilConnecte($b);
+        if (!$id) return ['erreur' => 'Pas connecté', '_code' => 401];
+        $b['profils'][$id]['avatar'] = $avatar;
+        $b['profils'][$id]['photo'] = null;
+        @unlink(dossierPhotos() . '/' . $id . '.img');
         return ['profil' => public_($b['profils'][$id], true)];
     }));
 }

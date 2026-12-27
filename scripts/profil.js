@@ -16,6 +16,8 @@
             .then(function (r) { return r.json().catch(function () { return {} }).then(function (d) { if (!r.ok || d.erreur) { const e = new Error(d.erreur || "Connexion impossible"); e.statut = r.status; throw e } return d }) })
     }
     function cle(n) { return String(n || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "") }
+    // L'image d'un profil : sa photo, sinon son avatar dessiné
+    function imageDe(p) { return p ? (p.photo || (p.avatar && window.Avatars ? Avatars.url(p.avatar) : null)) : null }
     function nomNiveau(n) { return NIVEAUX[Math.min(n, NIVEAUX.length) - 1] || "GOAT" }
     function ecrireLocal(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } }
 
@@ -25,6 +27,7 @@
         if (p) {
             ecrireLocal("blacksup-mon-prenom", p.pseudo)
             if (p.photo) photoEnDataUrl(p.photo).then(function (d) { if (d) ecrireLocal("blacksup-ma-photo", d) })
+            else if (p.avatar && window.Avatars) Avatars.enImage(p.avatar).then(function (d) { if (d) ecrireLocal("blacksup-ma-photo", d) })
         }
         majBouton()
         if (location.hash === "#profil") rendre()
@@ -42,7 +45,7 @@
         if (!b) return
         b.textContent = ""
         const av = document.createElement("span"); av.className = "puce-profil-avatar"
-        if (moi && moi.photo) { const i = document.createElement("img"); i.src = moi.photo; i.alt = ""; av.appendChild(i) }
+        if (imageDe(moi)) { const i = document.createElement("img"); i.src = imageDe(moi); i.alt = ""; av.appendChild(i) }
         else if (moi) { const s = document.createElement("span"); s.className = "profil-initiale"; s.textContent = moi.pseudo.charAt(0).toUpperCase(); av.appendChild(s) }
         else av.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>'
         b.appendChild(av)
@@ -56,12 +59,29 @@
     // ---------- L'écran profil ----------
     let mode = "creer"          // creer | connexion
     let photoNouvelle = null
+    let avatarNouveau = null
+    // La grille des avatars (création du profil ou changement)
+    function grilleAvatars(zone, choisi, surChoix) {
+        zone.textContent = ""
+        if (!window.Avatars) return
+        Avatars.liste.forEach(function (a) {
+            const b = document.createElement("button"); b.type = "button"
+            b.className = "pf-avatar" + (choisi === a.id ? " choisi" : "")
+            b.setAttribute("aria-pressed", choisi === a.id ? "true" : "false")
+            b.setAttribute("aria-label", a.nom)
+            const i = document.createElement("img"); i.src = Avatars.url(a.id); i.alt = ""
+            const n = document.createElement("span"); n.textContent = a.nom
+            b.appendChild(i); b.appendChild(n)
+            b.addEventListener("click", function () { son("clic"); surChoix(a.id) })
+            zone.appendChild(b)
+        })
+    }
     function rendre() {
         $("pf-invite").hidden = !!moi
         $("pf-carte").hidden = !moi
         if (!moi) { rendreFormulaire(); return }
         const ph = $("pf-photo"); ph.textContent = ""
-        if (moi.photo) { const i = document.createElement("img"); i.src = moi.photo; i.alt = ""; ph.appendChild(i) }
+        if (imageDe(moi)) { const i = document.createElement("img"); i.src = imageDe(moi); i.alt = ""; ph.appendChild(i) }
         else { const s = document.createElement("span"); s.className = "profil-initiale"; s.textContent = moi.pseudo.charAt(0).toUpperCase(); ph.appendChild(s) }
         $("pf-pseudo").textContent = moi.pseudo
         $("pf-niveau").textContent = "Niveau " + moi.niveau + " · " + nomNiveau(moi.niveau)
@@ -103,7 +123,10 @@
             ? "Choisis un pseudo unique et un code à 4 chiffres. Ton téléphone restera connecté ; sur un autre téléphone, il suffira de taper ton pseudo et ton code."
             : "Tape ton pseudo et ton code à 4 chiffres pour retrouver ton profil sur ce téléphone."
         const b = $("pf-photo-btn"); b.textContent = ""
-        if (photoNouvelle) { const i = document.createElement("img"); i.src = photoNouvelle; i.alt = ""; b.appendChild(i); b.classList.add("a-photo") }
+        $("pf-avatars-bloc").hidden = !creer
+        grilleAvatars($("pf-avatars"), avatarNouveau, function (id) { avatarNouveau = avatarNouveau === id ? null : id; photoNouvelle = null; rendreFormulaire() })
+        const img = photoNouvelle || (avatarNouveau && window.Avatars ? Avatars.url(avatarNouveau) : null)
+        if (img) { const i = document.createElement("img"); i.src = img; i.alt = ""; b.appendChild(i); b.classList.add("a-photo") }
         else { b.classList.remove("a-photo"); b.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>' }
         majValider()
     }
@@ -142,7 +165,7 @@
         if (!f) return
         window.lirePhotoCarree(f).then(function (d) {
             if (moi) appel("changer-photo", { photo: d }).then(function (r) { appliquer(r.profil); son("trouve") }).catch(function (e) { alerte(e.message) })
-            else { photoNouvelle = d; rendreFormulaire(); son("trouve") }
+            else { photoNouvelle = d; avatarNouveau = null; rendreFormulaire(); son("trouve") }
         })
     })
     $("pf-valider").addEventListener("click", function () {
@@ -151,8 +174,9 @@
         $("pf-erreur").textContent = ""
         const d = { pseudo: $("pf-champ-pseudo").value.trim(), code: $("pf-champ-code").value }
         if (mode === "creer" && photoNouvelle) d.photo = photoNouvelle
+        else if (mode === "creer" && avatarNouveau) d.avatar = avatarNouveau
         appel(mode === "creer" ? "creer" : "connexion", d).then(function (r) {
-            $("pf-champ-code").value = ""; $("pf-champ-code2").value = ""; photoNouvelle = null
+            $("pf-champ-code").value = ""; $("pf-champ-code2").value = ""; photoNouvelle = null; avatarNouveau = null
             son("victoire")
             appliquer(r.profil)
             if (mode === "creer") confettis()
@@ -164,6 +188,13 @@
     })
     function alerte(t) { $("pf-erreur").textContent = t }
     $("pf-changer-photo").addEventListener("click", function () { window.ouvrirCamera($("pf-fichier")) })
+    $("pf-changer-avatar").addEventListener("click", function () {
+        const z = $("pf-avatars-carte")
+        z.hidden = !z.hidden
+        if (!z.hidden) grilleAvatars(z, moi && !moi.photo ? moi.avatar : null, function (id) {
+            appel("changer-avatar", { avatar: id }).then(function (r) { z.hidden = true; appliquer(r.profil); son("trouve") }).catch(function (e) { alerte(e.message) })
+        })
+    })
     $("pf-deconnexion").addEventListener("click", function () {
         if (this.dataset.confirme !== "1") { this.dataset.confirme = "1"; this.textContent = "Sûr ? Il faudra retaper ton code"; return }
         this.dataset.confirme = ""; this.textContent = "Me déconnecter de ce téléphone"
