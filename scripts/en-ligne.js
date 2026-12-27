@@ -54,11 +54,11 @@
     // Quel jeu correspond à un écran ?
     const PREFIXES = [
         ["ecran-inf-", "infiltre"], ["ecran-dx-", "dieux"], ["ecran-my-", "mytho"], ["ecran-su-", "songs-up"],
-        ["ecran-pm-", "passe-mot"], ["ecran-cm-", "crea-mime"], ["ecran-qdn-", "qui-de-nous"], ["ecran-nf-", "neuf"], ["ecran-za-", "zamours"], ["ecran-sd-", "sondage"]
+        ["ecran-pm-", "passe-mot"], ["ecran-cm-", "crea-mime"], ["ecran-qdn-", "qui-de-nous"], ["ecran-nf-", "neuf"], ["ecran-za-", "zamours"], ["ecran-sd-", "sondage"], ["ecran-fs-", "forum"]
     ]
     const ECRANS_BU = ["ecran-parametres", "ecran-intro", "ecran-tour", "ecran-verif", "ecran-score", "ecran-regles"]
     const NOMS_JEUX = { "blacksup": "Black's Up", "passe-mot": "Passe-Mot", "infiltre": "L'Infiltré", "crea-mime": "Créa'Mime",
-        "dieux": "Les Dieux", "songs-up": "Songs Up", "mytho": "Le Mytho", "qui-de-nous": "Qui de nous ?", "neuf": "Les 9", "zamours": "Les Z'amours", "sondage": "100 personnes ont dit" }
+        "dieux": "Les Dieux", "songs-up": "Songs Up", "mytho": "Le Mytho", "qui-de-nous": "Qui de nous ?", "neuf": "Les 9", "zamours": "Les Z'amours", "sondage": "100 personnes ont dit", "forum": "Forum secret" }
     function jeuDe(ecran) {
         if (ECRANS_BU.indexOf(ecran) !== -1) return "blacksup"
         for (let i = 0; i < PREFIXES.length; i++) if (ecran.indexOf(PREFIXES[i][0]) === 0) return PREFIXES[i][1]
@@ -789,8 +789,9 @@
         const tourNeuf = jeu.id === "neuf" && jeu.phase === "jeu" && !!document.getElementById("nf-tel-grille")
         // Les Z'amours : on ne reconstruit pas l'écran pendant qu'on écrit sa réponse libre
         const saisieZA = (jeu.id === "zamours" && jeu.phase === "question" && !!document.getElementById("za-tel-libre")) || (jeu.id === "sondage" && !!document.getElementById("sd-tel-saisie"))
-        const avecChamps = pub.vue === "vote" || (pub.vue === "jeu" && (tourBU || tourNeuf || saisieZA || peutVoter || voteMytho || voteQdn || (jeu.id === "crea-mime" && jeu.phase === "ecriture" && (jeu.parallele ? (jeu.ecritures || []).some(function (x) { return !x.pret && x.auteurs.some(estMoi) }) : (jeu.auteurs || []).some(estMoi))) || (jeu.id === "infiltre" && jeu.phase === "white" && vue.prive && vue.prive.deviner)))
-        if (avecChamps && cle === derniereCle) { majChampsPartages(); return }
+        const forumTel = jeu.id === "forum" && !!document.getElementById("fs-tel-champ")
+        const avecChamps = pub.vue === "vote" || (pub.vue === "jeu" && (forumTel || tourBU || tourNeuf || saisieZA || peutVoter || voteMytho || voteQdn || (jeu.id === "crea-mime" && jeu.phase === "ecriture" && (jeu.parallele ? (jeu.ecritures || []).some(function (x) { return !x.pret && x.auteurs.some(estMoi) }) : (jeu.auteurs || []).some(estMoi))) || (jeu.id === "infiltre" && jeu.phase === "white" && vue.prive && vue.prive.deviner)))
+        if (avecChamps && cle === derniereCle) { if (forumTel) majForumTel(jeu); majChampsPartages(); return }
         derniereCle = cle
         chronos = []
         racine.textContent = ""
@@ -1663,6 +1664,84 @@
         envoyer(type, donnees).catch(function () { delete envoisZA[cle]; derniereCle = ""; rendre() })
         derniereCle = ""
         rendre()
+    }
+    // ---------- Forum secret ----------
+    let brouillonFS = ""
+    const envoisFS = {}
+    function filForumTel(ul, msgs) {
+        const der = msgs.length ? msgs[msgs.length - 1].id : 0
+        if (ul.dataset.dernier === String(der) && ul.childNodes.length === msgs.length) return
+        const enBas = !ul.dataset.dernier || ul.scrollHeight - ul.scrollTop - ul.clientHeight < 60
+        ul.dataset.dernier = String(der)
+        ul.textContent = ""
+        msgs.forEach(function (m) {
+            const li = el("li", "fs-msg " + m.type)
+            if (m.type === "secret") li.appendChild(el("span", "fs-msg-etiquette", "🤫 Secret tiré au sort"))
+            li.appendChild(el("p", "", m.texte))
+            ul.appendChild(li)
+        })
+        if (enBas) ul.scrollTop = ul.scrollHeight
+    }
+    function majForumTel(j) {
+        const ul = document.getElementById("fs-tel-fil")
+        if (ul) filForumTel(ul, j.messages || [])
+        const st = document.getElementById("fs-tel-statut")
+        if (st && j.phase === "ecriture") st.textContent = j.tousOntEcrit ? "Tout le monde a écrit ✓" : "Tout le monde n'a pas encore écrit"
+    }
+    RENDUS["forum"] = function (f, j) {
+        const p = vue.prive || {}
+        if (j.phase === "ecriture") {
+            const c = el("div", "fs-panneau")
+            c.appendChild(el("p", "etiquette", "Tournée des secrets"))
+            const st = el("p", "sl-detail", j.tousOntEcrit ? "Tout le monde a écrit ✓" : "Tout le monde n'a pas encore écrit"); st.id = "fs-tel-statut"
+            c.appendChild(st)
+            if (p.ecrit || envoisFS[j.etape]) c.appendChild(el("p", "consigne", "Ton secret est dans la pile 🤐 Personne ne saura que c'est toi. Le tirage se fait sur le téléphone de l'hôte quand vous êtes prêts."))
+            else {
+                c.appendChild(el("p", "consigne", "Écris un secret. Il sera peut-être tiré au sort… mais personne ne saura qu'il est à toi."))
+                const z = el("textarea", "saisie fs-zone"); z.maxLength = 280; z.rows = 3; z.placeholder = "Ton secret…"; z.setAttribute("aria-label", "Ton secret")
+                z.id = "fs-tel-secret"
+                const b = el("button", "btn btn-or", "Envoyer mon secret"); b.type = "button"
+                b.addEventListener("click", function () {
+                    const t = z.value.trim()
+                    if (!t) { z.focus(); return }
+                    envoisFS[j.etape] = true
+                    son("clic")
+                    envoyer("fs-secret", { etape: j.etape, texte: t }).catch(function () { delete envoisFS[j.etape] })
+                    derniereCle = ""; rendre()
+                })
+                c.appendChild(z); c.appendChild(b)
+            }
+            f.appendChild(c)
+        }
+        if (j.phase === "revele" && j.secret) {
+            const c = el("div", "fs-panneau")
+            c.appendChild(el("p", "etiquette", "Le secret tiré au sort"))
+            c.appendChild(el("p", "fs-secret", "« " + j.secret + " »"))
+            c.appendChild(el("p", "sl-detail", "À qui est-il ? Discutez-en ci-dessous… sans vous trahir 😏"))
+            f.appendChild(c)
+        }
+        const ul = el("ul", "fs-fil"); ul.id = "fs-tel-fil"; ul.setAttribute("aria-label", "Messages anonymes")
+        f.appendChild(ul)
+        filForumTel(ul, j.messages || [])
+        setTimeout(function () { ul.scrollTop = ul.scrollHeight }, 0)
+        const ligne = el("div", "fs-ecrire")
+        const champ = el("input", "saisie"); champ.type = "text"; champ.id = "fs-tel-champ"; champ.maxLength = 280; champ.autocomplete = "off"
+        champ.placeholder = "Écrire anonymement…"; champ.setAttribute("enterkeyhint", "send"); champ.setAttribute("aria-label", "Écrire un message anonyme")
+        champ.value = brouillonFS
+        champ.addEventListener("input", function () { brouillonFS = champ.value })
+        const b = el("button", "btn btn-or", "Envoyer"); b.type = "button"
+        const go = function () {
+            const t = champ.value.trim()
+            if (!t) return
+            champ.value = ""; brouillonFS = ""
+            envoyer("fs-msg", { texte: t }).catch(function () { champ.value = t; brouillonFS = t })
+            champ.focus()
+        }
+        b.addEventListener("click", go)
+        champ.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); go() } })
+        ligne.appendChild(champ); ligne.appendChild(b)
+        f.appendChild(ligne)
+        f.appendChild(el("p", "sl-detail sl-centre", "Personne ne voit qui écrit quoi. Rien n'est enregistré."))
     }
     // ---------- 100 personnes ont dit ----------
     const envoisSD = {}

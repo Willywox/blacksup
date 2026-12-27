@@ -2968,3 +2968,30 @@ button.za-pastille.ici { color: var(--eclat); border-color: rgba(var(--or-rvb), 
 .sd-refus-btn { padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(var(--or-rvb), .5); background: transparent; color: var(--texte); font: inherit; font-size: 13px; cursor: pointer; }
 .sd-refus-choix { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
 .sd-refus-aide { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--texte-2); }
+
+/* ---------- Forum secret ---------- */
+.fs-fil-bloc { width: 100%; display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
+.fs-fil-bloc[hidden] { display: none; }
+.fs-fil { list-style: none; margin: 0; padding: 4px 2px; display: flex; flex-direction: column; gap: 8px; max-height: 46vh; min-height: 160px; overflow-y: auto; overscroll-behavior: contain; }
+.fs-msg { align-self: flex-start; max-width: 86%; padding: 9px 13px; border-radius: 18px 18px 18px 6px; background: var(--surface-2); border: 1px solid var(--ligne-2); }
+.fs-msg p { margin: 0; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.fs-msg.info { align-self: center; max-width: 100%; background: none; border: 0; padding: 2px 6px; }
+.fs-msg.info p { font-size: 12px; color: var(--texte-2); text-align: center; }
+.fs-msg.secret { align-self: stretch; max-width: 100%; border-radius: 16px; border-color: var(--or); background: rgba(var(--or-rvb), .14); text-align: center; }
+.fs-msg.secret p { font-family: var(--serif); font-size: 19px; color: var(--eclat); }
+.fs-msg-etiquette { display: block; margin-bottom: 4px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--or); }
+.fs-ecrire { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.fs-ecrire[hidden] { display: none; }
+.fs-ecrire .btn { width: auto; padding: 0 18px; }
+.fs-panneau { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px; border-radius: 20px; border: 1px solid rgba(var(--or-rvb), .4); background: var(--surface-2); text-align: center; }
+.fs-panneau[hidden] { display: none; }
+.fs-panneau .etiquette { margin: 0; }
+.fs-qui { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.fs-pastille { padding: 8px 12px; border-radius: 999px; font-size: 14px; color: var(--texte-2); border: 1px dashed var(--ligne-2); }
+.fs-pastille.fait { color: var(--or); border: 1px solid rgba(var(--or-rvb), .5); }
+.fs-secret { margin: 4px 0; font-family: var(--serif); font-size: clamp(22px, 7vw, 30px); line-height: 1.25; color: var(--eclat); overflow-wrap: anywhere; }
+.fs-zone { width: 100%; max-width: 420px; min-height: 96px; resize: vertical; font: inherit; line-height: 1.4; padding: 12px 14px; }
+#fs-saisie[hidden] { display: none; }
+button.lien-discret { background: none; border: 0; padding: 6px 10px; color: var(--texte-2); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+#ecran-fs-salon .sd-entete { min-height: 52px; }
+.fs-etat { margin: 0; font-size: 14px; color: var(--texte-2); }

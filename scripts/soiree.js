@@ -23,6 +23,7 @@
         { id: "mytho",       nom: "Le Mytho",     route: "#mytho",       ecran: "ecran-my-config",  min: 3, max: 12 },
         { id: "neuf",        nom: "Les 9",        route: "#neuf",        ecran: "ecran-nf-config",  min: 2, max: 40, equipes: true },
         { id: "zamours",     nom: "Les Z'amours", route: "#zamours",     ecran: "ecran-za-config",  min: 2, max: 16, equipes: true },
+        { id: "forum",       nom: "Forum secret", route: "#forum-salon", ecran: "ecran-fs-salon", min: 2, max: 99, entracte: true },
         { id: "sondage",     nom: "100 personnes ont dit", route: "#sondage", ecran: "ecran-sd-config", min: 2, max: 40, equipes: true },
         { id: "qui-de-nous", nom: "Qui de nous ?", route: "#qui-de-nous", ecran: "ecran-qdn-jeu",   min: 1, max: 99, entracte: true }
     ]
