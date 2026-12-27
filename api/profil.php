@@ -75,7 +75,8 @@ function public_($p, $moi = false) {
         'avatar' => $p['avatar'] ?? null,
         'xp' => $p['xp'], 'niveau' => $n, 'xpNiveau' => xpPourNiveau($n), 'xpSuivant' => xpPourNiveau($n + 1),
         'parties' => $p['parties'], 'victoires' => $p['victoires'], 'titres' => (object) $p['titres'], 'jeux' => (object) $p['jeux'],
-        'cree' => $p['cree']
+        'cree' => $p['cree'],
+        'nbAmis' => count($p['amis'] ?? []), 'nbDemandes' => count($p['demandes'] ?? [])
     ];
     return $d;
 }
@@ -249,11 +250,122 @@ if ($action === 'supprimer') {
         if (!password_verify($code, $b['profils'][$id]['code'])) return ['erreur' => 'Code incorrect.', '_code' => 403];
         unset($b['index'][clePseudo($b['profils'][$id]['pseudo'])]);
         unset($b['profils'][$id]);
+        foreach ($b['profils'] as &$autre) { retirerDe($autre['amis'], $id); retirerDe($autre['demandes'], $id); }
+        unset($autre);
         @unlink(dossierPhotos() . '/' . $id . '.img');
         return ['ok' => true];
     });
     if (!empty($r['ok'])) poserCookie('', 0);
     repondreRes($r);
+}
+
+// =========================================================
+// LES AMIS
+// Chaque profil a « amis » (liens confirmés des deux côtés) et « demandes » (demandes reçues).
+// =========================================================
+function mini($p) {
+    return ['id' => $p['id'], 'pseudo' => $p['pseudo'],
+        'photo' => !empty($p['photo']) ? 'api/profil.php?action=photo&id=' . $p['id'] . '&v=' . $p['photo'] : null,
+        'avatar' => $p['avatar'] ?? null, 'niveau' => niveauDe($p['xp']), 'xp' => $p['xp'],
+        'parties' => $p['parties'], 'victoires' => $p['victoires']];
+}
+function relation(&$b, $moi, $autre) {
+    $m = $b['profils'][$moi]; $a = $b['profils'][$autre];
+    if (in_array($autre, $m['amis'] ?? [], true)) return 'ami';
+    if (in_array($moi, $a['demandes'] ?? [], true)) return 'envoyee';
+    if (in_array($autre, $m['demandes'] ?? [], true)) return 'recue';
+    return 'aucune';
+}
+function exigerConnecte(&$b) { $id = profilConnecte($b); if (!$id) repondre(['erreur' => 'Crée ou connecte ton profil d\'abord.'], 401); return $id; }
+function retirerDe(&$liste, $id) { $liste = array_values(array_filter($liste ?? [], function ($x) use ($id) { return $x !== $id; })); }
+
+if ($action === 'amis') {
+    repondreRes(avecBase(function (&$b) {
+        $moi = exigerConnecte($b);
+        $m = $b['profils'][$moi];
+        $amis = []; $recues = []; $envoyees = [];
+        foreach ($m['amis'] ?? [] as $id) if (!empty($b['profils'][$id])) $amis[] = mini($b['profils'][$id]);
+        foreach ($m['demandes'] ?? [] as $id) if (!empty($b['profils'][$id])) $recues[] = mini($b['profils'][$id]);
+        foreach ($b['profils'] as $id => $p) if ($id !== $moi && in_array($moi, $p['demandes'] ?? [], true)) $envoyees[] = mini($p);
+        usort($amis, function ($x, $y) { return $y['xp'] <=> $x['xp']; });
+        return ['amis' => $amis, 'recues' => $recues, 'envoyees' => $envoyees, 'moi' => mini($m)];
+    }, false));
+}
+
+if ($action === 'recherche') {
+    $q = clePseudo((string) ($entree['q'] ?? ''));
+    if (strlen($q) < 2) repondre(['resultats' => []]);
+    repondreRes(avecBase(function (&$b) use ($q) {
+        $moi = exigerConnecte($b);
+        $r = [];
+        foreach ($b['index'] as $cle => $id) {
+            if ($id === $moi || strpos($cle, $q) !== 0 || empty($b['profils'][$id])) continue;
+            $x = mini($b['profils'][$id]); $x['relation'] = relation($b, $moi, $id);
+            $r[] = $x;
+            if (count($r) >= 12) break;
+        }
+        return ['resultats' => $r];
+    }, false));
+}
+
+if ($action === 'voir') {
+    $pseudo = (string) ($entree['pseudo'] ?? ''); $idv = preg_replace('/[^a-f0-9]/', '', (string) ($entree['id'] ?? ''));
+    repondreRes(avecBase(function (&$b) use ($pseudo, $idv) {
+        $moi = exigerConnecte($b);
+        $id = $idv ?: ($b['index'][clePseudo($pseudo)] ?? null);
+        if (!$id || empty($b['profils'][$id])) return ['erreur' => 'Ce profil n\'existe pas.', '_code' => 404];
+        $p = $b['profils'][$id];
+        $x = mini($p);
+        $x['relation'] = $id === $moi ? 'moi' : relation($b, $moi, $id);
+        $x['titres'] = (object) $p['titres'];
+        $x['nbAmis'] = count($p['amis'] ?? []);
+        return ['profil' => $x];
+    }, false));
+}
+
+// Les joueurs d'une partie en ligne : leur profil et notre lien avec eux
+if ($action === 'relations') {
+    $ids = array_slice(array_values(array_filter(array_map(function ($x) { return preg_replace('/[^a-f0-9]/', '', (string) $x); }, is_array($entree['ids'] ?? null) ? $entree['ids'] : []))), 0, 40);
+    repondreRes(avecBase(function (&$b) use ($ids) {
+        $moi = exigerConnecte($b);
+        $r = [];
+        foreach ($ids as $id) {
+            if ($id === $moi || empty($b['profils'][$id])) continue;
+            $x = mini($b['profils'][$id]); $x['relation'] = relation($b, $moi, $id);
+            $r[] = $x;
+        }
+        return ['joueurs' => $r];
+    }, false));
+}
+
+if (in_array($action, ['demander', 'accepter', 'refuser', 'annuler', 'retirer'], true)) {
+    $cible = preg_replace('/[^a-f0-9]/', '', (string) ($entree['id'] ?? ''));
+    repondreRes(avecBase(function (&$b) use ($action, $cible) {
+        $moi = exigerConnecte($b);
+        if (!$cible || $cible === $moi || empty($b['profils'][$cible])) return ['erreur' => 'Profil introuvable.', '_code' => 404];
+        $M = &$b['profils'][$moi]; $C = &$b['profils'][$cible];
+        foreach (['amis', 'demandes'] as $k) { if (!isset($M[$k])) $M[$k] = []; if (!isset($C[$k])) $C[$k] = []; }
+        $rel = relation($b, $moi, $cible);
+        if ($action === 'demander') {
+            if ($rel === 'recue') $action = 'accepter';          // il m'avait déjà demandé : on devient amis
+            elseif ($rel === 'aucune') {
+                if (count($C['demandes']) >= 200) return ['erreur' => 'Trop de demandes en attente pour ce profil.', '_code' => 429];
+                if (count($M['amis']) >= 500) return ['erreur' => 'Tu as déjà 500 amis !', '_code' => 429];
+                $C['demandes'][] = $moi;
+            }
+        }
+        if ($action === 'accepter' && relation($b, $moi, $cible) === 'recue') {
+            retirerDe($M['demandes'], $cible); retirerDe($C['demandes'], $moi);
+            $M['amis'][] = $cible; $C['amis'][] = $moi;
+            $M['amis'] = array_values(array_unique($M['amis'])); $C['amis'] = array_values(array_unique($C['amis']));
+        }
+        if ($action === 'refuser') retirerDe($M['demandes'], $cible);
+        if ($action === 'annuler') retirerDe($C['demandes'], $moi);
+        if ($action === 'retirer') { retirerDe($M['amis'], $cible); retirerDe($C['amis'], $moi); }
+        $r = relation($b, $moi, $cible);
+        unset($M, $C);
+        return ['ok' => true, 'relation' => $r];
+    }));
 }
 
 // Résultats d'une partie : envoyés par le téléphone qui fait tourner le jeu

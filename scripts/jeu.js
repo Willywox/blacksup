@@ -1129,6 +1129,7 @@ const ROUTES = {
     "#sondage-regles": "ecran-sd-regles",
     "#forum": "ecran-fs-config",
     "#profil": "ecran-profil",
+    "#amis": "ecran-amis",
     "#forum-salon": "ecran-fs-salon",
     "#forum-regles": "ecran-fs-regles",
     "#soiree": "ecran-soiree",

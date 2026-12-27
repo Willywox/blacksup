@@ -3049,3 +3049,29 @@ button.lien-discret { background: none; border: 0; padding: 6px 10px; color: var
 .pf-avatar { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border-radius: 14px; border: 1px solid transparent; background: transparent; color: var(--texte-2); font: inherit; font-size: 11px; line-height: 1.15; cursor: pointer; }
 .pf-avatar img { width: 100%; max-width: 70px; aspect-ratio: 1; border-radius: 50%; }
 .pf-avatar.choisi { border-color: var(--or); background: rgba(var(--or-rvb), .12); color: var(--or); }
+
+/* ---------- Amis ---------- */
+#am-contenu[hidden], #am-sans-profil[hidden], #am-recues-bloc[hidden], #am-envoyees-bloc[hidden], #am-vide[hidden], #ami-fiche[hidden] { display: none; }
+.ami-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ami-ligne { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--ligne-2); }
+.ami-ligne.cliquable { cursor: pointer; }
+.ami-ligne.moi { border-color: rgba(var(--or-rvb), .55); }
+.ami-avatar { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; background: rgba(var(--or-rvb), .15); }
+.ami-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.ami-avatar.grand { width: 104px; height: 104px; border: 2px solid var(--or); }
+.ami-avatar.grand .profil-initiale { font-size: 44px; }
+.ami-textes { flex: 1; min-width: 0; }
+.ami-nom { margin: 0; font-size: 16px; color: var(--texte); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ami-detail { margin: 2px 0 0; font-size: 12px; color: var(--texte-2); }
+.ami-actions { display: flex; gap: 6px; }
+.ami-btn { flex: none; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--ligne-2); background: transparent; color: var(--texte); font: inherit; font-size: 13px; cursor: pointer; }
+.ami-btn.or { background: var(--or); border-color: var(--or); color: #1a1408; font-weight: 600; }
+.ami-etat { margin: 0; color: var(--or); font-size: 14px; }
+.ami-rang { flex: none; font-family: var(--serif); font-size: 22px; color: var(--or); min-width: 22px; text-align: right; }
+.pf-btn-amis { position: relative; }
+.pf-badge, .puce-profil-alerte { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--corail); color: #fff; font-size: 12px; font-weight: 700; }
+.pf-badge[hidden] { display: none; }
+.puce-profil { position: relative; }
+.puce-profil-alerte { position: absolute; top: -6px; right: -6px; }
+#amis-partie[hidden], #so-amis[hidden] { display: none; }
+.fenetre-signalement .ami-textes { text-align: left; }

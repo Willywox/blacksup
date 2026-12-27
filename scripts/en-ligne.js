@@ -325,6 +325,8 @@
 
     function composer() {
         const pub = { vue: "attente", soiree: window.Soiree && Soiree.etatPublic ? Soiree.etatPublic() : null }
+        // Les profils des joueurs présents (pour qu'ils puissent s'ajouter en amis)
+        if (window.Profil && Profil.idsSalle) { const ids = Profil.idsSalle(); if (ids.length) pub.profils = ids }
         let prives = {}
         const id = jeuDe(ecranActuel)
         if (id && !(window.Soiree && Soiree.enCours() && ecranActuel === "ecran-regles")) {
@@ -833,6 +835,16 @@
         }
         const c = classementSoiree(false)
         if (c) f.appendChild(c)
+        boutonAmisPartie(f, pub)
+    }
+    // « Ajouter des joueurs en amis » : seulement si on a un profil et que d'autres joueurs en ont un
+    function boutonAmisPartie(f, pub) {
+        const moiP = window.Profil && Profil.moi()
+        const autres = (pub.profils || []).filter(function (id) { return !moiP || id !== moiP.id })
+        if (!moiP || !autres.length || !window.Amis) return
+        const b = el("button", "btn btn-contour", "Ajouter des joueurs en amis (" + autres.length + ")"); b.type = "button"
+        b.addEventListener("click", function () { Amis.ouvrirPartie(autres) })
+        f.appendChild(b)
     }
     function rendreHub(f, pub) {
         const s = pub.soiree || {}
@@ -861,6 +873,7 @@
         f.appendChild(boutonSelfie())
         const c = classementSoiree(false)
         if (c) f.appendChild(c)
+        boutonAmisPartie(f, pub)
     }
     function rendreGains(f, pub) {
         const g = pub.gains || {}

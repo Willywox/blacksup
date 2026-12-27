@@ -54,6 +54,8 @@
         b.appendChild(t)
         b.setAttribute("aria-label", moi ? "Mon profil : " + moi.pseudo + ", niveau " + moi.niveau : "Créer mon profil")
         b.classList.toggle("connecte", !!moi)
+        // Pastille rouge : des demandes d'amis en attente
+        if (moi && moi.nbDemandes) { const p = document.createElement("span"); p.className = "puce-profil-alerte"; p.textContent = moi.nbDemandes; p.setAttribute("aria-label", moi.nbDemandes + " demande(s) d'ami"); b.appendChild(p) }
     }
 
     // ---------- L'écran profil ----------
@@ -106,6 +108,9 @@
             const v = document.createElement("span"); v.className = "pf-jeu-chiffres"; v.textContent = moi.jeux[id].parties + (moi.jeux[id].parties > 1 ? " parties" : " partie") + " · " + moi.jeux[id].victoires + (moi.jeux[id].victoires > 1 ? " victoires" : " victoire")
             li.appendChild(n); li.appendChild(v); l.appendChild(li)
         })
+        $("pf-amis").firstChild.textContent = "Mes amis" + (moi.nbAmis ? " (" + moi.nbAmis + ")" : "") + " "
+        $("pf-badge").hidden = !moi.nbDemandes
+        $("pf-badge").textContent = moi.nbDemandes
         $("pf-depuis").textContent = "Profil créé le " + new Date(moi.cree).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })
     }
     function nomJeu(id) {
@@ -249,7 +254,13 @@
         moi: function () { return moi },
         partieFinie: partieFinie,
         // Un joueur en ligne annonce son profil au téléphone de l'hôte
-        joueurEnLigne: function (nom, id) { if (nom && /^[a-f0-9]{16}$/.test(String(id || ""))) profilsSalle[cle(nom)] = id },
+        joueurEnLigne: function (nom, id) { if (nom && /^[a-f0-9]{16}$/.test(String(id || ""))) { profilsSalle[cle(nom)] = id; if (window.diffuserJeu) diffuserJeu() } },
+        // Les profils des joueurs de la partie en ligne (pour s'ajouter en amis)
+        idsSalle: function () {
+            const ids = Object.keys(profilsSalle).map(function (k) { return profilsSalle[k] })
+            if (moi) ids.push(moi.id)
+            return ids.filter(function (x, i) { return ids.indexOf(x) === i })
+        },
         recharger: recharger
     }
     majBouton()
