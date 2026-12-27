@@ -24,40 +24,41 @@
             if (apparence) document.documentElement.setAttribute("data-theme", apparence)
         } catch (e) {}
     </script>
-    <link rel="stylesheet" href="styles.css?v=69">
-    <script src="scripts/animations.js?v=69" defer></script>
-    <script src="scripts/app.js?v=69" defer></script>
-    <script src="scripts/sons.js?v=69" defer></script>
-    <script src="scripts/mots.js?v=69" defer></script>
-    <script src="scripts/mots-adultes.js?v=69" defer></script>
-    <script src="scripts/jeu.js?v=69" defer></script>
-    <script src="scripts/outils-joueurs.js?v=69" defer></script>
-    <script src="scripts/passe-mot.js?v=69" defer></script>
-    <script src="scripts/infiltre-paires.js?v=69" defer></script>
-    <script src="scripts/infiltre.js?v=69" defer></script>
-    <script src="scripts/crea-mime.js?v=69" defer></script>
-    <script src="scripts/dieux.js?v=69" defer></script>
-    <script src="scripts/songs.js?v=69" defer></script>
-    <script src="scripts/songs-up.js?v=69" defer></script>
-    <script src="scripts/qui-mytho-contenus.js?v=69" defer></script>
-    <script src="scripts/qui-de-nous.js?v=69" defer></script>
-    <script src="scripts/mytho.js?v=69" defer></script>
-    <script src="scripts/neuf-questions.js?v=69" defer></script>
-    <script src="scripts/neuf.js?v=69" defer></script>
-    <script src="scripts/zamours-questions.js?v=69" defer></script>
-    <script src="scripts/sondage-questions.js?v=69" defer></script>
-    <script src="scripts/sondage.js?v=69" defer></script>
-    <script src="scripts/forum.js?v=69" defer></script>
-    <script src="scripts/avatars.js?v=69" defer></script>
-    <script src="scripts/profil.js?v=69" defer></script>
-    <script src="scripts/amis.js?v=69" defer></script>
-    <script src="scripts/camera.js?v=69" defer></script>
-    <script src="scripts/signaler.js?v=69" defer></script>
-    <script src="scripts/zamours.js?v=69" defer></script>
-    <script src="scripts/soiree.js?v=69" defer></script>
-    <script src="scripts/en-ligne.js?v=69" defer></script>
-    <script src="scripts/apparence.js?v=69" defer></script>
-    <script src="scripts/adulte.js?v=69" defer></script>
+    <link rel="stylesheet" href="styles.css?v=72">
+    <script src="scripts/animations.js?v=72" defer></script>
+    <script src="scripts/app.js?v=72" defer></script>
+    <script src="scripts/sons.js?v=72" defer></script>
+    <script src="scripts/mots.js?v=72" defer></script>
+    <script src="scripts/mots-adultes.js?v=72" defer></script>
+    <script src="scripts/jeu.js?v=72" defer></script>
+    <script src="scripts/outils-joueurs.js?v=72" defer></script>
+    <script src="scripts/passe-mot.js?v=72" defer></script>
+    <script src="scripts/infiltre-paires.js?v=72" defer></script>
+    <script src="scripts/infiltre.js?v=72" defer></script>
+    <script src="scripts/crea-mime.js?v=72" defer></script>
+    <script src="scripts/dieux.js?v=72" defer></script>
+    <script src="scripts/songs.js?v=72" defer></script>
+    <script src="scripts/songs-up.js?v=72" defer></script>
+    <script src="scripts/qui-mytho-contenus.js?v=72" defer></script>
+    <script src="scripts/qui-de-nous.js?v=72" defer></script>
+    <script src="scripts/mytho.js?v=72" defer></script>
+    <script src="scripts/neuf-questions.js?v=72" defer></script>
+    <script src="scripts/neuf.js?v=72" defer></script>
+    <script src="scripts/zamours-questions.js?v=72" defer></script>
+    <script src="scripts/sondage-questions.js?v=72" defer></script>
+    <script src="scripts/sondage.js?v=72" defer></script>
+    <script src="scripts/forum.js?v=72" defer></script>
+    <script src="scripts/avatars.js?v=72" defer></script>
+    <script src="scripts/profil.js?v=72" defer></script>
+    <script src="scripts/amis.js?v=72" defer></script>
+    <script src="scripts/evenements.js?v=72" defer></script>
+    <script src="scripts/camera.js?v=72" defer></script>
+    <script src="scripts/signaler.js?v=72" defer></script>
+    <script src="scripts/zamours.js?v=72" defer></script>
+    <script src="scripts/soiree.js?v=72" defer></script>
+    <script src="scripts/en-ligne.js?v=72" defer></script>
+    <script src="scripts/apparence.js?v=72" defer></script>
+    <script src="scripts/adulte.js?v=72" defer></script>
 </head>
 <body>
     <main class="app">
@@ -82,6 +83,28 @@
                 <a href="#profil" class="puce-profil" id="btn-profil" aria-label="Mon profil"></a>
             </div>
 
+            <section class="hero-soirees" aria-labelledby="hs-titre">
+                <span class="hero-soirees-fond" aria-hidden="true"></span>
+                <p class="hero-soirees-sur">Soirées-jeux</p>
+                <h2 class="hero-soirees-titre" id="hs-titre">Organise ta prochaine <em>soirée-jeux</em></h2>
+                <p class="hero-soirees-texte" id="hs-texte">Choisis la date, l'adresse, invite tes amis : chacun répond, avec ses +1. Le jour J, la partie se lance en un geste.</p>
+                <a href="#soiree-jeu" class="hero-prochaine" id="hs-prochaine" hidden></a>
+                <div class="hero-soirees-boutons">
+                    <a href="#organiser" class="btn btn-or" id="hs-organiser">Organiser</a>
+                    <a href="#soirees-jeux" class="btn btn-contour hero-mes" id="btn-soirees">Mes soirées</a>
+                </div>
+            </section>
+
+            <p class="etiquette titre-section">Jouer maintenant</p>
+            <a href="#jeux" class="carte-tous-jeux" id="carte-tous-jeux">
+                <span class="tous-jeux-icones" id="tous-jeux-icones" aria-hidden="true"></span>
+                <span class="tous-jeux-textes">
+                    <span class="nom-jeu">Tous les jeux</span>
+                    <span class="desc-jeu" id="tous-jeux-desc">Black's Up, Les 9, 100 personnes ont dit, Les Z'amours…</span>
+                </span>
+                <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+            </a>
+
             <button type="button" class="carte-soiree" id="carte-soiree">
                 <span class="carte-soiree-fond" aria-hidden="true"></span>
                 <span class="carte-soiree-icone" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"></path><path d="M5 19h14"></path></svg></span>
@@ -101,8 +124,20 @@
             </div>
             <a href="#historique" class="lien-discret lien-historique" id="lien-historique" hidden>Historique des soirées</a>
 
-            <p class="etiquette titre-section">Choisis ton jeu</p>
+            <button id="quitter-adulte" class="btn btn-contour bouton-adulte" type="button">Quitter le mode adulte</button>
+            <p class="version">Version bêta</p>
+        </section>
 
+        <!-- ===================== TOUS LES JEUX ===================== -->
+        <section id="ecran-jeux" class="ecran" style="gap: 16px">
+            <div class="barre-haut">
+                <a href="#" class="btn-rond" aria-label="Retour à l'accueil">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+                </a>
+                <p class="surtitre">Les jeux</p>
+                <div class="vide"></div>
+            </div>
+            <h1 class="titre">Choisis<br><em>ton jeu</em></h1>
             <div class="liste-jeux">
                 <article class="carte-jeu">
                     <a href="#jouer" class="carte-jeu-principal">
@@ -265,15 +300,12 @@
                     <a href="#forum-regles" class="carte-jeu-regles">Les règles</a>
                 </article>
             </div>
-
-            <button id="quitter-adulte" class="btn btn-contour bouton-adulte" type="button">Quitter le mode adulte</button>
-            <p class="version">Version bêta</p>
         </section>
 
         <!-- Règles -->
         <section id="ecran-regles" class="ecran" style="gap: 22px">
             <div class="barre-haut">
-                <a href="#" class="btn-rond" aria-label="Retour à l'accueil">
+                <a href="#jeux" class="btn-rond" aria-label="Retour aux jeux">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
                 </a>
                 <p class="surtitre">Le règlement</p>
@@ -337,7 +369,7 @@
         <!-- 1. Paramètres -->
         <section id="ecran-parametres" class="ecran">
             <div class="barre-haut">
-                <a href="#" class="btn-rond" aria-label="Retour à l'accueil">
+                <a href="#jeux" class="btn-rond" aria-label="Retour aux jeux">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
                 </a>
                 <p class="surtitre">Préparatifs</p>
@@ -536,7 +568,7 @@
         <!-- Passe-Mot : règles -->
         <section id="ecran-pm-regles" class="ecran" style="gap: 22px">
             <div class="barre-haut">
-                <a href="#" class="btn-rond" aria-label="Retour à l'accueil">
+                <a href="#jeux" class="btn-rond" aria-label="Retour aux jeux">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
                 </a>
                 <p class="surtitre">Passe-Mot</p>
@@ -575,7 +607,7 @@
         <!-- Passe-Mot : préparation -->
         <section id="ecran-pm-config" class="ecran">
             <div class="barre-haut">
-                <a href="#" class="btn-rond" aria-label="Retour à l'accueil">
+                <a href="#jeux" class="btn-rond" aria-label="Retour aux jeux">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
                 </a>
                 <p class="surtitre">Passe-Mot</p>
@@ -710,7 +742,7 @@
         <!-- L'Infiltré : règles -->
         <section id="ecran-inf-regles" class="ecran" style="gap: 22px">
             <div class="barre-haut">
-                <a href="#" class="btn-rond" aria-label="Retour à l'accueil">
+                <a href="#jeux" class="btn-rond" aria-label="Retour aux jeux">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
                 </a>
                 <p class="surtitre">L'Infiltré</p>
@@ -753,7 +785,7 @@
         <!-- L'Infiltré : préparation -->
         <section id="ecran-inf-config" class="ecran">
             <div class="barre-haut">
-                <a href="#" class="btn-rond" aria-label="Retour à l'accueil">
+                <a href="#jeux" class="btn-rond" aria-label="Retour aux jeux">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
                 </a>
                 <p class="surtitre">L'Infiltré</p>
@@ -896,7 +928,7 @@
         <!-- Créa'Mime : règles -->
         <section id="ecran-cm-regles" class="ecran" style="gap: 22px">
             <div class="barre-haut">
-                <a href="#" class="btn-rond" aria-label="Retour à l'accueil">
+                <a href="#jeux" class="btn-rond" aria-label="Retour aux jeux">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
                 </a>
                 <p class="surtitre">Créa'Mime</p>
@@ -935,7 +967,7 @@
         <!-- Créa'Mime : les équipes -->
         <section id="ecran-cm-config" class="ecran">
             <div class="barre-haut">
-                <a href="#" class="btn-rond" aria-label="Retour à l'accueil">
+                <a href="#jeux" class="btn-rond" aria-label="Retour aux jeux">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
                 </a>
                 <p class="surtitre">Créa'Mime</p>
@@ -1100,7 +1132,7 @@
         <!-- Les Dieux : règles -->
         <section id="ecran-dx-regles" class="ecran" style="gap: 22px">
             <div class="barre-haut">
-                <a href="#" class="btn-rond" aria-label="Retour à l'accueil">
+                <a href="#jeux" class="btn-rond" aria-label="Retour aux jeux">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
                 </a>
                 <p class="surtitre">Les Dieux</p>
@@ -1139,7 +1171,7 @@
         <!-- Les Dieux : préparation -->
         <section id="ecran-dx-config" class="ecran">
             <div class="barre-haut">
-                <a href="#" class="btn-rond" aria-label="Retour à l'accueil">
+                <a href="#jeux" class="btn-rond" aria-label="Retour aux jeux">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
                 </a>
                 <p class="surtitre">Les Dieux</p>
@@ -1284,7 +1316,7 @@
 
         <section id="ecran-su-regles" class="ecran" style="gap: 22px">
             <div class="barre-haut">
-                <a href="#" class="btn-rond" aria-label="Retour à l'accueil">
+                <a href="#jeux" class="btn-rond" aria-label="Retour aux jeux">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
                 </a>
                 <p class="surtitre">Songs Up</p>
@@ -1322,7 +1354,7 @@
 
         <section id="ecran-su-config" class="ecran">
             <div class="barre-haut">
-                <a href="#" class="btn-rond" aria-label="Retour à l'accueil">
+                <a href="#jeux" class="btn-rond" aria-label="Retour aux jeux">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
                 </a>
                 <p class="surtitre">Songs Up</p>
@@ -1453,7 +1485,7 @@
 
         <section id="ecran-qdn-regles" class="ecran" style="gap: 22px">
             <div class="barre-haut">
-                <a href="#" class="btn-rond" aria-label="Retour à l'accueil">
+                <a href="#jeux" class="btn-rond" aria-label="Retour aux jeux">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
                 </a>
                 <p class="surtitre">Qui de nous ?</p>
@@ -1491,7 +1523,7 @@
 
         <section id="ecran-qdn-jeu" class="ecran centre" style="gap: 22px">
             <div class="barre-haut" style="width: 100%">
-                <a href="#" class="btn-rond" aria-label="Retour à l'accueil">
+                <a href="#jeux" class="btn-rond" aria-label="Retour aux jeux">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
                 </a>
                 <p class="surtitre" id="qdn-numero">Question 1</p>
@@ -1513,7 +1545,7 @@
 
         <section id="ecran-my-regles" class="ecran" style="gap: 22px">
             <div class="barre-haut">
-                <a href="#" class="btn-rond" aria-label="Retour à l'accueil">
+                <a href="#jeux" class="btn-rond" aria-label="Retour aux jeux">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
                 </a>
                 <p class="surtitre">Le Mytho</p>
@@ -1551,7 +1583,7 @@
 
         <section id="ecran-my-config" class="ecran">
             <div class="barre-haut">
-                <a href="#" class="btn-rond" aria-label="Retour à l'accueil">
+                <a href="#jeux" class="btn-rond" aria-label="Retour aux jeux">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
                 </a>
                 <p class="surtitre">Le Mytho</p>
@@ -1654,7 +1686,7 @@
         <!-- ===================== LES Z'AMOURS ===================== -->
         <section id="ecran-za-regles" class="ecran" style="gap: 22px">
             <div class="barre-haut">
-                <a href="#" class="btn-rond" aria-label="Retour à l'accueil">
+                <a href="#jeux" class="btn-rond" aria-label="Retour aux jeux">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
                 </a>
                 <p class="surtitre">Les Z'amours</p>
@@ -1677,7 +1709,7 @@
 
         <section id="ecran-za-config" class="ecran">
             <div class="barre-haut">
-                <a href="#" class="btn-rond" aria-label="Retour à l'accueil">
+                <a href="#jeux" class="btn-rond" aria-label="Retour aux jeux">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
                 </a>
                 <p class="surtitre">Les Z'amours</p>
@@ -1800,7 +1832,7 @@
         <!-- ===================== LES 9 ===================== -->
         <section id="ecran-nf-regles" class="ecran" style="gap: 22px">
             <div class="barre-haut">
-                <a href="#" class="btn-rond" aria-label="Retour à l'accueil">
+                <a href="#jeux" class="btn-rond" aria-label="Retour aux jeux">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
                 </a>
                 <p class="surtitre">Les 9</p>
@@ -1852,7 +1884,7 @@
 
         <section id="ecran-nf-config" class="ecran">
             <div class="barre-haut">
-                <a href="#" class="btn-rond" aria-label="Retour à l'accueil">
+                <a href="#jeux" class="btn-rond" aria-label="Retour aux jeux">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
                 </a>
                 <p class="surtitre">Les 9</p>
@@ -1977,7 +2009,7 @@
         <!-- ===================== 100 PERSONNES ONT DIT ===================== -->
         <section id="ecran-sd-regles" class="ecran" style="gap: 22px">
             <div class="barre-haut">
-                <a href="#" class="btn-rond" aria-label="Retour à l'accueil">
+                <a href="#jeux" class="btn-rond" aria-label="Retour aux jeux">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
                 </a>
                 <p class="surtitre">100 personnes ont dit</p>
@@ -2000,7 +2032,7 @@
 
         <section id="ecran-sd-config" class="ecran">
             <div class="barre-haut">
-                <a href="#" class="btn-rond" aria-label="Retour à l'accueil">
+                <a href="#jeux" class="btn-rond" aria-label="Retour aux jeux">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
                 </a>
                 <p class="surtitre">100 personnes ont dit</p>
@@ -2168,7 +2200,7 @@
         <!-- ===================== FORUM SECRET ===================== -->
         <section id="ecran-fs-regles" class="ecran" style="gap: 22px">
             <div class="barre-haut">
-                <a href="#" class="btn-rond" aria-label="Retour à l'accueil">
+                <a href="#jeux" class="btn-rond" aria-label="Retour aux jeux">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
                 </a>
                 <p class="surtitre">Forum secret</p>
@@ -2189,7 +2221,7 @@
 
         <section id="ecran-fs-config" class="ecran">
             <div class="barre-haut">
-                <a href="#" class="btn-rond" aria-label="Retour à l'accueil">
+                <a href="#jeux" class="btn-rond" aria-label="Retour aux jeux">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
                 </a>
                 <p class="surtitre">Forum secret</p>
@@ -2361,6 +2393,131 @@
                     <p class="etiquette">Demandes envoyées</p>
                     <ul class="ami-liste" id="am-envoyees"></ul>
                 </div>
+            </div>
+        </section>
+
+        <!-- ===================== SOIRÉES-JEUX ===================== -->
+        <section id="ecran-ev-liste" class="ecran" style="gap: 16px">
+            <div class="barre-haut">
+                <a href="#" class="btn-rond" aria-label="Retour à l'accueil">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+                </a>
+                <p class="surtitre">Soirées-jeux</p>
+                <div class="vide"></div>
+            </div>
+            <div id="ev-sans-profil" class="pile" style="gap: 12px" hidden>
+                <h1 class="titre">Organise ta<br><em>soirée-jeux</em></h1>
+                <p class="texte-doux">Pour organiser une soirée ou répondre à une invitation, il te faut un profil.</p>
+                <a href="#profil" class="btn btn-or">Créer mon profil</a>
+            </div>
+            <div id="ev-liste-contenu" class="pile" style="gap: 16px">
+                <h1 class="titre">Tes soirées<br><em>jeux</em></h1>
+                <button type="button" class="btn btn-or" id="ev-organiser">Organiser une soirée</button>
+                <p class="aide-champ alerte" id="ev-liste-erreur"></p>
+                <div id="ev-invitations-bloc" class="pile" style="gap: 8px" hidden>
+                    <p class="etiquette">Invitations à répondre</p>
+                    <ul class="ev-liste" id="ev-invitations"></ul>
+                </div>
+                <div class="pile" style="gap: 8px">
+                    <p class="etiquette">À venir</p>
+                    <p class="info-bas" id="ev-vide" style="text-align: left">Rien de prévu pour l'instant. Organise la prochaine !</p>
+                    <ul class="ev-liste" id="ev-avenir"></ul>
+                </div>
+                <div id="ev-passees-bloc" class="pile" style="gap: 8px" hidden>
+                    <p class="etiquette">Passées</p>
+                    <ul class="ev-liste" id="ev-passees"></ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="ecran-ev-form" class="ecran" style="gap: 16px">
+            <div class="barre-haut">
+                <a href="#soirees-jeux" class="btn-rond" aria-label="Retour aux soirées">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+                </a>
+                <p class="surtitre">Soirée-jeux</p>
+                <div class="vide"></div>
+            </div>
+            <h1 class="titre" id="ev-form-titre">Organiser une soirée</h1>
+            <div class="champ"><label class="etiquette" for="ev-titre">Nom de la soirée</label><input type="text" class="saisie" id="ev-titre" maxlength="60" placeholder="Soirée jeux chez Wil"></div>
+            <div class="champ"><label class="etiquette" for="ev-date">Date et heure</label><input type="datetime-local" class="saisie" id="ev-date"></div>
+            <div class="champ"><label class="etiquette" for="ev-adresse">Adresse</label><input type="text" class="saisie" id="ev-adresse" maxlength="200" autocomplete="street-address" placeholder="12 rue des Lilas, 2e étage, code 1234"><p class="aide-champ">Visible seulement par ceux qui disent « Je viens ».</p></div>
+            <div class="champ"><label class="etiquette" for="ev-ville">Ville ou quartier (visible par tous les invités)</label><input type="text" class="saisie" id="ev-ville" maxlength="60" placeholder="Montreuil"></div>
+            <div class="ev-deux">
+                <div class="champ"><label class="etiquette" for="ev-min">Minimum</label><input type="number" class="saisie" id="ev-min" min="0" max="200" inputmode="numeric" placeholder="—"></div>
+                <div class="champ"><label class="etiquette" for="ev-max">Maximum</label><input type="number" class="saisie" id="ev-max" min="0" max="200" inputmode="numeric" placeholder="Pas de limite"></div>
+            </div>
+            <div class="champ"><label class="etiquette" for="ev-plus">Chacun peut venir avec</label>
+                <select class="saisie" id="ev-plus"><option value="0">Personne (pas de +1)</option><option value="1">+1 maximum</option><option value="2">+2 maximum</option><option value="3">+3 maximum</option><option value="4">+4 maximum</option><option value="5">+5 maximum</option></select>
+            </div>
+            <div class="champ"><label class="etiquette" for="ev-infos">Infos pratiques</label><textarea class="saisie fs-zone" id="ev-infos" maxlength="1000" rows="3" placeholder="Ramenez vos chargeurs, on commande des pizzas, dress code tout en noir…"></textarea></div>
+            <div class="champ"><p class="etiquette">Jeux prévus</p><div class="fs-qui" id="ev-jeux" style="justify-content: flex-start"></div></div>
+            <div class="champ" id="ev-ramener-bloc"><label class="etiquette" for="ev-ramener">Qui ramène quoi&#160;? (séparés par des virgules)</label><input type="text" class="saisie" id="ev-ramener" maxlength="400" placeholder="Boissons, chips, enceinte, glaçons"></div>
+            <div class="champ" id="ev-inviter-bloc"><p class="etiquette">Inviter des amis</p><ul class="ami-liste" id="ev-amis"></ul></div>
+            <p class="aide-champ alerte" id="ev-form-erreur" role="alert"></p>
+            <button type="button" class="btn btn-or" id="ev-enregistrer">Créer la soirée</button>
+        </section>
+
+        <section id="ecran-ev-detail" class="ecran" style="gap: 16px">
+            <div class="barre-haut">
+                <a href="#soirees-jeux" class="btn-rond" aria-label="Retour aux soirées">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+                </a>
+                <p class="surtitre">Soirée-jeux</p>
+                <div class="vide"></div>
+            </div>
+            <p class="sd-vol" id="ev-d-annulee" hidden>Cette soirée est annulée.</p>
+            <div class="pile-centre" style="gap: 6px">
+                <p class="etiquette" id="ev-d-dans" style="margin: 0"></p>
+                <h1 class="nom-equipe" id="ev-d-titre" style="text-align: center"></h1>
+                <p class="ev-d-date" id="ev-d-date"></p>
+                <p class="ev-d-hote" id="ev-d-hote"></p>
+            </div>
+            <div class="ev-bloc">
+                <p class="ev-d-compte" id="ev-d-compte"></p>
+                <div class="pf-jauge" id="ev-d-jauge-bloc" style="max-width: none"><div class="pf-jauge-remplie" id="ev-d-jauge"></div></div>
+                <p class="info-bas" id="ev-d-min" style="margin: 0; text-align: left"></p>
+            </div>
+            <div class="ev-bloc" id="ev-d-salle" hidden>
+                <p class="ev-d-compte">La partie en ligne est lancée&#160;!</p>
+                <a class="btn btn-or" id="ev-d-salle-btn" href="#">Rejoindre la partie</a>
+            </div>
+            <div class="ev-bloc" id="ev-d-reponse">
+                <p class="etiquette">Tu viens&#160;?</p>
+                <div class="ev-choix" id="ev-d-choix" role="group" aria-label="Ma réponse">
+                    <button type="button" data-statut="oui">Je viens</button>
+                    <button type="button" data-statut="peutetre">Peut-être</button>
+                    <button type="button" data-statut="non">Je viens pas</button>
+                </div>
+                <div class="ev-plus" id="ev-d-plus-bloc" hidden>
+                    <span>Tu viens avec</span>
+                    <button type="button" class="ev-pas" id="ev-d-plus-moins" aria-label="Une personne de moins">−</button>
+                    <b id="ev-d-plus">Seul(e)</b>
+                    <button type="button" class="ev-pas" id="ev-d-plus-plus" aria-label="Une personne de plus">+</button>
+                </div>
+                <p class="sd-vol" id="ev-d-attente" hidden>C'est complet pour l'instant : tu es sur liste d'attente. Si une place se libère, tu passes automatiquement.</p>
+            </div>
+            <div class="ev-bloc"><p class="etiquette">Adresse</p><div id="ev-d-adresse"></div></div>
+            <p class="ev-d-infos" id="ev-d-infos"></p>
+            <div id="ev-d-jeux-bloc" class="pile" style="gap: 8px" hidden><p class="etiquette">Jeux prévus</p><div class="pf-titres" id="ev-d-jeux"></div></div>
+            <div id="ev-d-listes" class="pile" style="gap: 14px"></div>
+            <div id="ev-d-ramener-bloc" class="pile" style="gap: 8px">
+                <p class="etiquette">Qui ramène quoi&#160;?</p>
+                <ul class="ev-ramener" id="ev-d-ramener"></ul>
+                <div class="fs-ecrire" id="ev-d-ramener-ajout"><input type="text" class="saisie" id="ev-d-ramener-champ" maxlength="50" placeholder="Ajouter (ex. glaçons)"><button type="button" class="btn btn-contour" id="ev-d-ramener-ok">Ajouter</button></div>
+            </div>
+            <p class="aide-champ alerte" id="ev-detail-erreur" role="alert"></p>
+            <div class="pile">
+                <button type="button" class="btn btn-contour" id="ev-d-agenda">Ajouter à mon agenda</button>
+            </div>
+            <div class="pile" id="ev-d-hote-actions" hidden>
+                <p class="etiquette">Tu organises</p>
+                <button type="button" class="btn btn-or" id="ev-d-lancer">Lancer la partie en ligne</button>
+                <button type="button" class="btn btn-contour" id="ev-d-inviter">Inviter des amis</button>
+                <div id="ev-d-inviter-zone" class="pile" style="gap: 8px" hidden><ul class="ami-liste" id="ev-d-amis"></ul><button type="button" class="btn btn-or" id="ev-d-inviter-ok">Envoyer les invitations</button></div>
+                <button type="button" class="btn btn-contour" id="ev-d-partager">Partager le lien</button>
+                <button type="button" class="btn btn-contour" id="ev-d-modifier">Modifier la soirée</button>
+                <button type="button" class="lien-discret" id="ev-d-annuler">Annuler la soirée</button>
             </div>
         </section>
 

@@ -21,6 +21,7 @@ RewriteRule ^icones/ - [L]
 RewriteRule ^api/salle\.php$ - [L]
 RewriteRule ^api/signalements\.php$ - [L]
 RewriteRule ^api/profil\.php$ - [L]
+RewriteRule ^api/soirees\.php$ - [L]
 RewriteRule ^api/ - [F,L]
 
 # Tout le reste : derrière le mot de passe

@@ -1056,7 +1056,7 @@
     // ---------- Navigation ----------
     // Pendant une soirée, les boutons « retour à l'accueil » des jeux ramènent à la soirée
     document.addEventListener("click", function (e) {
-        const a = e.target.closest && e.target.closest('a[href="#"]')
+        const a = e.target.closest && e.target.closest('a[href="#"], a[href="#jeux"].btn-rond')
         if (!a || a.hasAttribute("data-accueil") || !enCours()) return
         e.preventDefault()
         location.hash = "#soiree"

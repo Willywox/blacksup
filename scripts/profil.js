@@ -30,6 +30,7 @@
             else if (p.avatar && window.Avatars) Avatars.enImage(p.avatar).then(function (d) { if (d) ecrireLocal("blacksup-ma-photo", d) })
         }
         majBouton()
+        if (window.SoireesJeux) SoireesJeux.majCompteur()
         if (location.hash === "#profil") rendre()
     }
     function photoEnDataUrl(url) {

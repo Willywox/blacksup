@@ -3075,3 +3075,87 @@ button.lien-discret { background: none; border: 0; padding: 6px 10px; color: var
 .puce-profil-alerte { position: absolute; top: -6px; right: -6px; }
 #amis-partie[hidden], #so-amis[hidden] { display: none; }
 .fenetre-signalement .ami-textes { text-align: left; }
+
+/* ---------- Soirées-jeux ---------- */
+.puces-accueil { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.puce-soirees[hidden] { display: none; }
+#ev-sans-profil[hidden], #ev-liste-contenu[hidden], #ev-invitations-bloc[hidden], #ev-passees-bloc[hidden], #ev-vide[hidden], #ev-ramener-bloc[hidden], #ev-inviter-bloc[hidden], #ev-d-annulee[hidden], #ev-d-salle[hidden], #ev-d-reponse[hidden], #ev-d-plus-bloc[hidden], #ev-d-attente[hidden], #ev-d-jeux-bloc[hidden], #ev-d-ramener-bloc[hidden], #ev-d-ramener-ajout[hidden], #ev-d-hote-actions[hidden], #ev-d-inviter-zone[hidden], #ev-d-jauge-bloc[hidden], #ev-d-infos[hidden] { display: none; }
+.ev-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ev-carte { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 20px; background: var(--surface-2); border: 1px solid rgba(var(--or-rvb), .35); cursor: pointer; }
+.ev-carte.annulee { opacity: .55; }
+.ev-carte-haut { display: flex; justify-content: space-between; gap: 10px; }
+.ev-carte-date { margin: 0; font-size: 13px; color: var(--or); }
+.ev-carte-dans { margin: 0; font-size: 12px; color: var(--texte-2); white-space: nowrap; }
+.ev-carte-titre { margin: 0; font-family: var(--serif); font-size: 22px; color: var(--texte); }
+.ev-carte-bas { display: flex; align-items: center; gap: 8px; }
+.ev-carte-infos { flex: 1; min-width: 0; margin: 0; font-size: 13px; color: var(--texte-2); }
+.ami-avatar.petit { width: 28px; height: 28px; }
+.ami-avatar.petit .profil-initiale { font-size: 14px; }
+.ami-avatar.mini { width: 20px; height: 20px; }
+.ev-statut { flex: none; padding: 5px 10px; border-radius: 999px; font-size: 12px; border: 1px solid var(--ligne-2); color: var(--texte-2); }
+.ev-statut.oui { border-color: rgba(var(--or-rvb), .6); color: var(--or); }
+.ev-statut.nouveau { background: var(--corail); border-color: var(--corail); color: #fff; font-weight: 600; }
+.ev-statut.attente { color: var(--corail); border-color: rgba(var(--corail-rvb), .5); }
+.ev-deux { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ev-ami .ev-coche { flex: none; width: 24px; height: 24px; border-radius: 7px; border: 1.5px solid var(--ligne-2); }
+.ev-ami.coche { border-color: rgba(var(--or-rvb), .6); }
+.ev-ami.coche .ev-coche { background: var(--or); border-color: var(--or); box-shadow: inset 0 0 0 4px var(--surface-2); }
+.ev-d-date { margin: 0; color: var(--texte); font-size: 16px; text-align: center; }
+.ev-d-hote { margin: 0; display: inline-flex; align-items: center; gap: 8px; color: var(--texte-2); font-size: 14px; }
+.ev-bloc { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 18px; background: var(--surface-2); border: 1px solid var(--ligne-2); }
+.ev-d-compte { margin: 0; font-family: var(--serif); font-size: 22px; color: var(--texte); }
+.ev-choix { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.ev-choix button { padding: 12px 6px; border-radius: 14px; border: 1px solid var(--ligne-2); background: transparent; color: var(--texte); font: inherit; font-size: 14px; cursor: pointer; }
+.ev-choix button.actif { background: var(--or); border-color: var(--or); color: #1a1408; font-weight: 600; }
+.ev-choix button[data-statut="non"].actif { background: var(--surface-2); border-color: var(--corail); color: var(--corail); }
+.ev-plus { display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--texte-2); font-size: 14px; }
+.ev-plus b { min-width: 60px; text-align: center; font-family: var(--serif); font-size: 22px; color: var(--or); font-weight: 400; }
+.ev-pas { width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(var(--or-rvb), .5); background: transparent; color: var(--texte); font-size: 20px; cursor: pointer; }
+.ev-pas:disabled { opacity: .35; }
+.ev-adresse-texte { margin: 0 0 4px; font-size: 16px; color: var(--texte); white-space: pre-wrap; }
+.ev-d-infos { margin: 0; padding: 12px 14px; border-left: 3px solid var(--or); border-radius: 8px; background: var(--surface-2); white-space: pre-wrap; font-size: 15px; line-height: 1.45; }
+.ev-groupe { display: flex; flex-direction: column; gap: 8px; }
+.ev-personnes { display: flex; flex-wrap: wrap; gap: 10px; }
+.ev-personne { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 64px; }
+.ev-personne-nom { font-size: 12px; color: var(--texte-2); text-align: center; max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev-plus-badge { position: absolute; top: -4px; right: 4px; padding: 1px 6px; border-radius: 999px; background: var(--or); color: #1a1408; font-size: 11px; font-weight: 700; }
+.ev-ramener { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ev-ramener-ligne { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--ligne-2); }
+.ev-ramener-ligne.pris { border-color: rgba(var(--or-rvb), .45); }
+.ev-ramener-texte { flex: 1; min-width: 0; font-size: 15px; }
+.ev-ramener-par { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--or); }
+
+/* ---------- Accueil : soirées-jeux en vedette ---------- */
+.hero-soirees { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 10px; padding: 22px 20px 20px; border-radius: 26px; border: 1px solid rgba(var(--or-rvb), .65); background: linear-gradient(160deg, rgba(var(--or-rvb), .26), rgba(var(--or-rvb), .06) 60%), var(--surface-2); box-shadow: 0 18px 50px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .06); animation: monte .7s var(--douce) both .15s; }
+.hero-soirees-fond { position: absolute; right: -40px; top: -40px; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, rgba(var(--or-rvb), .35), transparent 70%); pointer-events: none; }
+.hero-soirees-sur { margin: 0; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--or); }
+.hero-soirees-titre { margin: 0; font-family: var(--serif); font-size: clamp(28px, 8.5vw, 36px); line-height: 1.08; color: var(--texte); font-weight: 400; }
+.hero-soirees-titre em { color: var(--or); }
+.hero-soirees-texte { margin: 0; font-size: 14px; line-height: 1.45; color: var(--texte-2); }
+.hero-prochaine { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 16px; background: rgba(0, 0, 0, .22); border: 1px solid rgba(var(--or-rvb), .4); text-decoration: none; }
+.hero-prochaine[hidden] { display: none; }
+.hero-prochaine-date { font-size: 12px; color: var(--or); }
+.hero-prochaine-titre { font-family: var(--serif); font-size: 20px; color: var(--texte); }
+.hero-prochaine-infos { font-size: 13px; color: var(--texte-2); }
+.hero-soirees-boutons { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; margin-top: 4px; }
+.hero-soirees-boutons .btn { min-height: 48px; padding: 0 10px; }
+.hero-mes { position: relative; }
+.hero-mes[hidden] { display: none; }
+.hero-soirees-boutons:has(.hero-mes[hidden]) { grid-template-columns: 1fr; }
+.carte-tous-jeux { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 22px; background: var(--surface-2); border: 1px solid var(--ligne-2); text-decoration: none; color: inherit; animation: monte .7s var(--douce) both .25s; }
+.tous-jeux-icones { display: flex; flex: none; }
+.tous-jeux-icone { display: grid; place-items: center; width: 38px; height: 38px; margin-left: -10px; border-radius: 50%; background: var(--surface); border: 1.5px solid rgba(var(--or-rvb), .5); color: var(--or); }
+.tous-jeux-icone:first-child { margin-left: 0; }
+.tous-jeux-icone svg { width: 19px; height: 19px; }
+.tous-jeux-icone.plus { font-size: 12px; font-weight: 700; }
+.tous-jeux-textes { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hero-soirees-boutons { grid-template-columns: 1fr 1fr; }
+.hero-soirees-boutons .btn { font-size: 16px; white-space: nowrap; }
+.carte-tous-jeux { text-align: left; }
+.carte-tous-jeux .chevron { flex: none; color: var(--texte-2); }
+.carte-tous-jeux { flex-wrap: wrap; row-gap: 12px; }
+.carte-tous-jeux .tous-jeux-textes { order: 1; }
+.carte-tous-jeux .chevron { order: 2; }
+.carte-tous-jeux .tous-jeux-icones { order: 3; flex-basis: 100%; }
+.tous-jeux-icone { width: 36px; height: 36px; margin-left: -6px; }
+.hero-mes .puce-profil-alerte { position: static; margin-left: 8px; }
