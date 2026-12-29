@@ -3159,3 +3159,89 @@ button.lien-discret { background: none; border: 0; padding: 6px 10px; color: var
 .carte-tous-jeux .tous-jeux-icones { order: 3; flex-basis: 100%; }
 .tous-jeux-icone { width: 36px; height: 36px; margin-left: -6px; }
 .hero-mes .puce-profil-alerte { position: static; margin-left: 8px; }
+
+/* ===================== SEL OU POIVRE ===================== */
+.sp-theme { margin: 4px 0 0; text-align: center; font-family: var(--serif); font-style: var(--italique); font-size: clamp(26px, 8vw, 36px); line-height: 1.15; color: var(--or); text-wrap: balance; }
+.sp-theme.petit { font-size: clamp(16px, 4.6vw, 19px); color: var(--texte-2); }
+.sp-carte { width: 100%; min-height: 128px; display: flex; align-items: center; justify-content: center; padding: 20px 18px; border-radius: 24px; border: 1px solid rgba(var(--or-rvb), .5); background: var(--surface-2); text-align: center; transition: border-color .3s, box-shadow .3s; }
+.sp-carte.ok { border-color: var(--or); box-shadow: 0 0 0 4px rgba(var(--or-rvb), .12); }
+.sp-prop { margin: 0; font-family: var(--serif); font-size: clamp(26px, 8.5vw, 38px); line-height: 1.15; color: var(--texte); text-wrap: balance; }
+.sp-chrono { width: 100%; height: 6px; border-radius: 6px; background: var(--ligne); overflow: hidden; }
+.sp-chrono span { display: block; height: 100%; width: 100%; background: var(--or); transform-origin: left; }
+.sp-chrono.file span { animation: sp-file var(--duree, 10s) linear forwards; }
+@keyframes sp-file { from { transform: scaleX(1) } to { transform: scaleX(0) } }
+.sp-choix { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sp-choix-case { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 52px; padding: 8px 10px; border-radius: 16px; border: 1.5px solid var(--ligne-2); font-weight: 600; font-size: 15px; line-height: 1.2; color: var(--texte); transition: opacity .3s, transform .3s, background .3s, border-color .3s; }
+.sp-choix-case.sp-a, .sp-tel-btn.sp-a, .sp-local-btn.sp-a { border-color: rgba(var(--or-rvb), .7); }
+.sp-choix-case.sp-b, .sp-tel-btn.sp-b, .sp-local-btn.sp-b { border-color: rgba(var(--corail-rvb), .7); }
+.sp-choix-case.sp-d, .sp-tel-btn.sp-d { grid-column: 1 / -1; }
+.sp-choix-case.bonne { background: var(--or); border-color: var(--or); color: var(--sur-or); transform: scale(1.03); }
+.sp-choix-case.sp-b.bonne { background: var(--corail); border-color: var(--corail); color: var(--sur-or); }
+.sp-choix-case.sp-d.bonne { background: linear-gradient(90deg, var(--or), var(--corail)); border-color: transparent; color: var(--sur-or); }
+.sp-choix-case.eteinte { opacity: .3; }
+.sp-explication { margin: 0; padding: 10px 14px; border-radius: 14px; background: rgba(var(--or-rvb), .1); font-size: 14px; line-height: 1.4; color: var(--texte-2); text-align: center; }
+.sp-etat { text-align: center; }
+.sp-locaux { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.sp-local { display: grid; grid-template-columns: minmax(60px, auto) 1fr 1fr 1fr; gap: 6px; align-items: center; }
+.sp-local-nom { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-local-btn { min-height: 40px; padding: 4px 6px; border-radius: 12px; border: 1.5px solid var(--ligne-2); background: var(--surface-2); color: var(--texte); font: inherit; font-size: 12.5px; line-height: 1.15; cursor: pointer; }
+.sp-local-btn:active { transform: scale(.95); }
+#ecran-sp-jeu:not(.sp-revele) #sp-choix + .lien-signaler { display: none; }
+/* Téléphones */
+.sp-tel-theme { margin: 2px 0 6px; text-align: center; font-family: var(--serif); font-style: var(--italique); font-size: 19px; line-height: 1.2; color: var(--or); }
+.sp-tel-carte { padding: 18px 14px; border-radius: 20px; border: 1px solid rgba(var(--or-rvb), .5); background: var(--surface-2); text-align: center; }
+.sp-tel-carte.ok { border-color: var(--or); }
+.sp-tel-prop { margin: 0; font-family: var(--serif); font-size: 28px; line-height: 1.15; color: var(--texte); }
+.sp-tel-choix { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.sp-tel-btn { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 84px; padding: 10px; border-radius: 20px; border: 2px solid var(--ligne-2); background: var(--surface-2); color: var(--texte); font: inherit; font-size: 17px; font-weight: 600; line-height: 1.2; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; transition: transform .12s, opacity .2s, background .2s; }
+.sp-tel-btn.sp-d { min-height: 64px; }
+button.sp-tel-btn:active { transform: scale(.95); }
+.sp-tel-btn:disabled { cursor: default; }
+.sp-tel-btn:disabled:not(.choisi) { opacity: .45; }
+.sp-tel-btn.choisi { background: rgba(var(--or-rvb), .18); border-color: var(--or); opacity: 1; }
+.sp-tel-btn.bonne { background: var(--or); border-color: var(--or); color: var(--sur-or); }
+.sp-tel-btn.eteinte { opacity: .3; }
+.sp-tel-btn.eteinte.choisi { opacity: .75; border-color: var(--corail); background: rgba(var(--corail-rvb), .15); }
+.sp-tel-verdict { margin: 14px 0 0; text-align: center; font-family: var(--serif); font-size: 26px; }
+.sp-tel-verdict.ok { color: var(--or); }
+.sp-tel-verdict.non { color: var(--corail); }
+.sp-tel-explication { margin: 10px 0 0; padding: 10px 12px; border-radius: 14px; background: rgba(var(--or-rvb), .1); font-size: 14px; line-height: 1.4; color: var(--texte-2); text-align: center; }
+
+/* ===================== TÉLÉPHONE DESSINÉ ===================== */
+.td-titre { text-align: center; font-size: clamp(26px, 8vw, 34px); }
+.td-chrono { margin: 0; text-align: center; font-family: var(--serif); font-size: 34px; color: var(--or); font-variant-numeric: tabular-nums; }
+.td-chrono.urgent { color: var(--corail); }
+.td-faits { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.td-faits li { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--ligne-2); font-size: 14px; color: var(--discret); }
+.td-faits li.fait { border-color: var(--or); color: var(--or); }
+.td-locaux { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.td-tache { width: 100%; }
+.td-cache { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 22px 16px; border-radius: 22px; border: 1px dashed rgba(var(--or-rvb), .5); text-align: center; }
+.td-tache-boite { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+.td-consigne { margin: 0; text-align: center; font-size: 15px; color: var(--texte-2); }
+.td-phrase { margin: 0; padding: 14px 16px; border-radius: 18px; background: var(--surface-2); border: 1px solid rgba(var(--or-rvb), .5); text-align: center; font-family: var(--serif); font-size: 24px; line-height: 1.2; color: var(--texte); }
+.td-cadre { display: flex; justify-content: center; }
+.td-cadre canvas, .ardoise-toile { border-radius: 14px; box-shadow: 0 0 0 1px var(--ligne-2); background: #fff; }
+.td-champ { width: 100%; }
+.td-vide { margin: 0; width: 100%; padding: 40px 0; border-radius: 14px; background: #fff; color: #999; text-align: center; font-size: 14px; }
+.ardoise { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.ardoise-toile { touch-action: none; cursor: crosshair; max-width: 100%; }
+.ardoise-palette { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.ardoise-couleur { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--ligne-2); background: var(--c); cursor: pointer; padding: 0; }
+.ardoise-couleur.gomme { background: #fff; background-image: linear-gradient(135deg, transparent 45%, #bbb 45%, #bbb 55%, transparent 55%); }
+.ardoise-couleur.actif { border-color: var(--or); box-shadow: 0 0 0 3px rgba(var(--or-rvb), .35); transform: scale(1.1); }
+.ardoise-outils { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+.ardoise-taille { width: 38px; height: 38px; border-radius: 12px; border: 1.5px solid var(--ligne-2); background: var(--surface-2); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.ardoise-taille span { display: block; border-radius: 50%; background: var(--texte); }
+.ardoise-taille.actif { border-color: var(--or); }
+.ardoise-btn { height: 38px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--ligne-2); background: var(--surface-2); color: var(--texte); font: inherit; font-size: 13px; cursor: pointer; }
+.ardoise-btn.confirmer { border-color: var(--corail); color: var(--corail); }
+.td-alb-liste { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 16px; }
+.td-item { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.td-auteur { margin: 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--discret); }
+.td-bulle { margin: 0; max-width: 100%; padding: 12px 18px; border-radius: 20px; background: var(--surface-2); border: 1px solid rgba(var(--or-rvb), .45); font-family: var(--serif); font-size: 22px; line-height: 1.2; text-align: center; color: var(--texte); overflow-wrap: anywhere; }
+.td-item:first-child .td-bulle { border-color: var(--or); }
+.td-tel-zone { margin-top: 6px; }
+.td-alb-liste.tel { margin-top: 8px; }
+.sl-chrono.sp-tel-chrono { text-align: center; margin: 4px 0 0; }
+.td-cadre .td-vide { width: min(300px, 100%); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; padding: 0; }

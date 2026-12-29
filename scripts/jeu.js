@@ -1128,6 +1128,10 @@ const ROUTES = {
     "#sondage": "ecran-sd-config",
     "#sondage-regles": "ecran-sd-regles",
     "#forum": "ecran-fs-config",
+    "#sel-poivre": "ecran-sp-config",
+    "#sel-poivre-regles": "ecran-sp-regles",
+    "#telephone": "ecran-td-config",
+    "#telephone-regles": "ecran-td-regles",
     "#profil": "ecran-profil",
     "#jeux": "ecran-jeux",
     "#amis": "ecran-amis",
@@ -1163,7 +1167,7 @@ function suivreAdresse() {
     if (window.abandonnerSongsUp) window.abandonnerSongsUp()
     if (window.abandonnerMytho) window.abandonnerMytho()
     if (window.abandonnerNeuf) window.abandonnerNeuf()
-    if (window.abandonnerZamours) window.abandonnerZamours(); if (window.abandonnerSondage) window.abandonnerSondage()
+    if (window.abandonnerZamours) window.abandonnerZamours(); if (window.abandonnerSondage) window.abandonnerSondage(); if (window.abandonnerSelPoivre) window.abandonnerSelPoivre(); if (window.abandonnerTelephone) window.abandonnerTelephone()
     musique(true)
     afficher(id)
 }
@@ -1310,7 +1314,7 @@ $("btn-quitter").addEventListener("click", function () {
     if (window.abandonnerSongsUp) window.abandonnerSongsUp()
     if (window.abandonnerMytho) window.abandonnerMytho()
     if (window.abandonnerNeuf) window.abandonnerNeuf()
-    if (window.abandonnerZamours) window.abandonnerZamours(); if (window.abandonnerSondage) window.abandonnerSondage()
+    if (window.abandonnerZamours) window.abandonnerZamours(); if (window.abandonnerSondage) window.abandonnerSondage(); if (window.abandonnerSelPoivre) window.abandonnerSelPoivre(); if (window.abandonnerTelephone) window.abandonnerTelephone()
     // Retour à l'accueil (la musique revient), ou à la soirée en cours
     location.hash = (window.Soiree && window.Soiree.enCours()) ? "#soiree" : ""
 })

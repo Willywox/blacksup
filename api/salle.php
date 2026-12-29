@@ -235,10 +235,14 @@ switch ($action) {
             $type = texte($entree['type'] ?? '', 30);
             if ($type === '') erreur('Type manquant');
             $donnees = $entree['donnees'] ?? null;
-            if (strlen(json_encode($donnees)) > 4000) erreur('Message trop long');
+            // Les dessins (Téléphone dessiné) sont plus lourds que les autres messages
+            $max = strpos($type, 'td-') === 0 ? 20000 : 4000;
+            if (strlen(json_encode($donnees)) > $max) erreur('Message trop long');
             $salle['seq']++;
             $salle['boite'][] = ['n' => $salle['seq'], 'de' => $salle['joueurs'][$id]['nom'], 'type' => $type, 'donnees' => $donnees, 't' => maintenant()];
             if (count($salle['boite']) > MESSAGES_MAX) $salle['boite'] = array_slice($salle['boite'], -MESSAGES_MAX);
+            // Garde-fou de poids : les vieux messages partent d'abord (l'hôte les a lus depuis longtemps)
+            while (count($salle['boite']) > 20 && strlen(json_encode($salle['boite'])) > 600000) array_shift($salle['boite']);
             $salle['joueurs'][$id]['vu'] = maintenant();
             return ['ok' => true, 'n' => $salle['seq']];
         });

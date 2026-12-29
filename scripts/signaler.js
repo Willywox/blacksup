@@ -19,6 +19,7 @@
         { jeu: "Qui de nous", ancre: "qdn-carte", elements: function () { return [texteDe("qdn-question")] } },
         { jeu: "Mytho", ancre: "my-recit-theme", elements: function () { return [texteDe("my-recit-theme")] } },
         { jeu: "100 personnes ont dit", ancre: "sd-res-q", elements: function () { return [texteDe("sd-res-q")] } },
+        { jeu: "Sel ou Poivre", ancre: "sp-choix", elements: function () { const e = document.getElementById("sp-carte"); return e && !e.hidden && e.classList.contains("ok") ? [texteDe("sp-theme") + " → " + texteDe("sp-prop")] : [] } },
         { jeu: "Les Z'amours", ancre: "za-rev-q", elements: function () { return [texteDe("za-rev-q")] } },
         { jeu: "Les 9", ancre: "nf-res-q", elements: function () {
             const q = texteDe("nf-res-q")

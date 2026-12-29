@@ -54,11 +54,11 @@
     // Quel jeu correspond à un écran ?
     const PREFIXES = [
         ["ecran-inf-", "infiltre"], ["ecran-dx-", "dieux"], ["ecran-my-", "mytho"], ["ecran-su-", "songs-up"],
-        ["ecran-pm-", "passe-mot"], ["ecran-cm-", "crea-mime"], ["ecran-qdn-", "qui-de-nous"], ["ecran-nf-", "neuf"], ["ecran-za-", "zamours"], ["ecran-sd-", "sondage"], ["ecran-fs-", "forum"]
+        ["ecran-pm-", "passe-mot"], ["ecran-cm-", "crea-mime"], ["ecran-qdn-", "qui-de-nous"], ["ecran-nf-", "neuf"], ["ecran-za-", "zamours"], ["ecran-sd-", "sondage"], ["ecran-fs-", "forum"], ["ecran-sp-", "sel-poivre"], ["ecran-td-", "telephone"]
     ]
     const ECRANS_BU = ["ecran-parametres", "ecran-intro", "ecran-tour", "ecran-verif", "ecran-score", "ecran-regles"]
     const NOMS_JEUX = { "blacksup": "Black's Up", "passe-mot": "Passe-Mot", "infiltre": "L'Infiltré", "crea-mime": "Créa'Mime",
-        "dieux": "Les Dieux", "songs-up": "Songs Up", "mytho": "Le Mytho", "qui-de-nous": "Qui de nous ?", "neuf": "Les 9", "zamours": "Les Z'amours", "sondage": "100 personnes ont dit", "forum": "Forum secret" }
+        "dieux": "Les Dieux", "songs-up": "Songs Up", "mytho": "Le Mytho", "qui-de-nous": "Qui de nous ?", "neuf": "Les 9", "zamours": "Les Z'amours", "sondage": "100 personnes ont dit", "forum": "Forum secret", "sel-poivre": "Sel ou Poivre", "telephone": "Téléphone dessiné" }
     function jeuDe(ecran) {
         if (ECRANS_BU.indexOf(ecran) !== -1) return "blacksup"
         for (let i = 0; i < PREFIXES.length; i++) if (ecran.indexOf(PREFIXES[i][0]) === 0) return PREFIXES[i][1]
@@ -315,7 +315,7 @@
         if (m.type === "envie") { if (window.Soiree && Soiree.envie) Soiree.envie(m.de, m.donnees); return }
         if (m.type === "profil") { if (window.Profil) Profil.joueurEnLigne(m.de, m.donnees && m.donnees.id); return }
         const p = fournisseur()
-        if (p && p.surMessage) p.surMessage(m.type, m.de, m.donnees)
+        if (p && p.surMessage) p.surMessage(m.type, m.de, m.donnees, m)
     }
 
     function fournisseur() {
@@ -796,8 +796,11 @@
         // Les Z'amours : on ne reconstruit pas l'écran pendant qu'on écrit sa réponse libre
         const saisieZA = (jeu.id === "zamours" && jeu.phase === "question" && !!document.getElementById("za-tel-libre")) || (jeu.id === "sondage" && !!document.getElementById("sd-tel-saisie"))
         const forumTel = jeu.id === "forum" && !!document.getElementById("fs-tel-champ")
-        const avecChamps = pub.vue === "vote" || (pub.vue === "jeu" && (forumTel || tourBU || tourNeuf || saisieZA || peutVoter || voteMytho || voteQdn || (jeu.id === "crea-mime" && jeu.phase === "ecriture" && (jeu.parallele ? (jeu.ecritures || []).some(function (x) { return !x.pret && x.auteurs.some(estMoi) }) : (jeu.auteurs || []).some(estMoi))) || (jeu.id === "infiltre" && jeu.phase === "white" && vue.prive && vue.prive.deviner)))
-        if (avecChamps && cle === derniereCle) { if (forumTel) majForumTel(jeu); majChampsPartages(); return }
+        // Jeux qui déclarent leur propre affichage (window.RENDUS_EXT) : ils disent s'il ne faut pas reconstruire (dessin, saisie en cours)
+        const ext = (window.RENDUS_EXT || {})[jeu.id]
+        const garderExt = pub.vue === "jeu" && !!(ext && ext.garder && ext.garder(jeu, vue.prive || {}, OUTILS_EXT))
+        const avecChamps = pub.vue === "vote" || (pub.vue === "jeu" && (garderExt || forumTel || tourBU || tourNeuf || saisieZA || peutVoter || voteMytho || voteQdn || (jeu.id === "crea-mime" && jeu.phase === "ecriture" && (jeu.parallele ? (jeu.ecritures || []).some(function (x) { return !x.pret && x.auteurs.some(estMoi) }) : (jeu.auteurs || []).some(estMoi))) || (jeu.id === "infiltre" && jeu.phase === "white" && vue.prive && vue.prive.deviner)))
+        if (avecChamps && cle === derniereCle) { if (forumTel) majForumTel(jeu); if (garderExt && ext.maj) ext.maj(jeu, vue.prive || {}, OUTILS_EXT); majChampsPartages(); return }
         derniereCle = cle
         chronos = []
         racine.textContent = ""
@@ -961,7 +964,8 @@
     // ----- Les jeux -----
     function rendreJeu(f, j) {
         const p = vue.prive || {}
-        const R = RENDUS[j.id]
+        const ext = (window.RENDUS_EXT || {})[j.id]
+        const R = RENDUS[j.id] || (ext && function (f2, j2, p2) { ext.rendre(f2, j2, p2, OUTILS_EXT) })
         f.appendChild(el("p", "sl-jeu-nom", j.nom || ""))
         // C'est à toi / c'est bientôt toi
         const ACTIFS = { "blacksup": ["joueur", ["intro", "tour"]], "songs-up": ["fredonneur", ["revelation", "tour"]], "crea-mime": ["mime", ["tour", "mime"]], "mytho": ["conteur", ["secret", "recit"]] }
@@ -1053,6 +1057,12 @@
     setInterval(function () { if (routeJoueur() && chronos.length) rafraichirChronos() }, 250)
 
     const RENDUS = {}
+    // Outils prêtés aux jeux qui ont leur affichage dans leur propre fichier
+    const OUTILS_EXT = {
+        el: el, av: av, estMoi: estMoi, carteInfo: carteInfo, scores: scores, chrono: chrono, listeNoms: listeNoms,
+        envoyer: function (t, d) { return envoyer(t, d) }, maintenantServeur: maintenantServeur, moi: function () { return vue.moi },
+        reconstruire: function () { derniereCle = ""; rendre() }
+    }
 
     function coulissesJoueur(c) {
         const boite = el("div", "coulisses")
